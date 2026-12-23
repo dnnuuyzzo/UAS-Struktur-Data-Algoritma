@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Cari Produk - Sistem Analisis Transaksi Online Retail{% endblock %}
+
+{% block content %}
+<div class="center-page-content">
+    <div class="page-header">
+        <h2>Cari Detail Produk</h2>
+        <p>Masukkan kode produk untuk melihat detail informasi.</p>
+    </div>
+
+    <div class="form-container">
+        <form method="POST" action="{{ url_for('produk') }}">
+            <div class="form-group">
+                <label for="stock_code">Kode Produk:</label>
+                <input type="text" id="stock_code" name="stock_code" placeholder="Contoh: 85123A" required>
+            </div>
+            <button type="submit" class="btn">Cari Produk</button>
+        </form>
+    </div>
+</div>
+
+{% if error_message %}
+<div class="alert alert-error">
+    <strong>Error:</strong> {{ error_message }}
+</div>
+{% endif %}
+
+{% if product_data %}
+<div class="invoice-result">
+    <h3>Detail Produk: {{ product_data.StockCode }}</h3>
+    <div class="invoice-meta">
+        <p><strong>Deskripsi:</strong> {{ product_data.Description }}</p>
+        <p><strong>Total Terjual:</strong> {{ product_data.TotalQuantity }} unit</p>
+        <p><strong>Total Pendapatan:</strong> £{{ "{:,.2f}".format(product_data.TotalRevenue) }}</p>
+    </div>
+</div>
+{% endif %}
+
+{% if search_time_binary is not none and search_time_linear is not none %}
+<div class="performance-comparison">
+    <h4>Perbandingan Waktu Pencarian</h4>
+    <div class="time-grid">
+        <div class="time-card">
+            <h5>Binary Search / BST</h5>
+            <p class="time-value">{{ "{:.4f}".format(search_time_binary) }} ms</p>
+        </div>
+        <div class="time-card">
+            <h5>Linear Search</h5>
+            <p class="time-value">{{ "{:.4f}".format(search_time_linear) }} ms</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

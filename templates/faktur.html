@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Cari Faktur - Sistem Analisis Transaksi Online Retail{% endblock %}
+
+{% block content %}
+<div class="center-page-content">
+    <div class="page-header">
+        <h2>Cari Detail Faktur</h2>
+        <p>Masukkan nomor faktur untuk melihat detail transaksi.</p>
+    </div>
+
+    <div class="form-container">
+        <form method="POST" action="{{ url_for('faktur') }}">
+            <div class="form-group">
+                <label for="invoice_no">Nomor Faktur:</label>
+                <input type="text" id="invoice_no" name="invoice_no" placeholder="Contoh: 536365" required>
+            </div>
+            <button type="submit" class="btn">Cari Faktur</button>
+        </form>
+    </div>
+</div>
+
+{% if error_message %}
+<div class="alert alert-error">
+    <strong>Error:</strong> {{ error_message }}
+</div>
+{% endif %}
+
+{% if invoice_data %}
+<div class="invoice-result">
+    <h3>Detail Faktur: {{ invoice_data.InvoiceNo }}</h3>
+    <div class="invoice-meta">
+        <p><strong>Tanggal:</strong> {{ invoice_data.InvoiceDate.strftime('%d %B %Y %H:%M') }}</p>
+        <p><strong>Pelanggan:</strong> {{ invoice_data.CustomerID }}</p>
+        <p><strong>Negara:</strong> {{ invoice_data.Country }}</p>
+        <p><strong>Total Faktur:</strong> £{{ "{:,.2f}".format(invoice_data.TotalInvoice) }}</p>
+    </div>
+    
+    <h4>Daftar Barang</h4>
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th>Kode Produk</th>
+                <th>Deskripsi</th>
+                <th>Jumlah</th>
+                <th>Harga Satuan</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in invoice_data.Items %}
+            <tr>
+                <td>{{ item.StockCode }}</td>
+                <td>{{ item.Description }}</td>
+                <td>{{ item.Quantity }}</td>
+                <td>£{{ "{:,.2f}".format(item.UnitPrice) }}</td>
+                <td>£{{ "{:,.2f}".format(item.TotalPrice) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if search_time_binary is not none and search_time_linear is not none %}
+<div class="performance-comparison">
+    <h4>Perbandingan Waktu Pencarian</h4>
+    <div class="time-grid">
+        <div class="time-card">
+            <h5>Binary Search</h5>
+            <p class="time-value">{{ "{:.4f}".format(search_time_binary) }} ms</p>
+        </div>
+        <div class="time-card">
+            <h5>Linear Search</h5>
+            <p class="time-value">{{ "{:.4f}".format(search_time_linear) }} ms</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
