@@ -13,6 +13,112 @@ loader = DataLoader("online_retail.csv")
 sorted_invoice_keys = merge_sort(list(loader.invoices.keys()))
 sorted_invoices_list = [loader.invoices[k] for k in sorted_invoice_keys]
 
+
+def aggregate_products(invoices):
+    """
+    Agregasi total omzet, kuantitas, dan jumlah faktur per StockCode
+    menggunakan dictionary standar Python (tanpa pandas groupby).
+    """
+    product_map = {}
+
+    for inv in invoices.values():
+        inv_no = inv["InvoiceNo"]
+        for item in inv["Items"]:
+            code = item["StockCode"]
+            desc = item["Description"]
+            qty = int(item["Quantity"])
+            total = float(item["TotalPrice"])
+
+            if code not in product_map:
+                product_map[code] = {
+                    "StockCode": code,
+                    "Description": desc,
+                    "_desc_counts": {desc: 1},
+                    "_invoices": {inv_no},
+                    "TotalQty": qty,
+                    "TotalOmzet": total,
+                }
+            else:
+                entry = product_map[code]
+                entry["TotalQty"] += qty
+                entry["TotalOmzet"] += total
+                entry["_invoices"].add(inv_no)
+                entry["_desc_counts"][desc] = entry["_desc_counts"].get(desc, 0) + 1
+
+    products = []
+    for entry in product_map.values():
+        # Pilih deskripsi yang paling sering muncul tanpa fungsi sort bawaan
+        best_desc = entry["Description"]
+        best_count = -1
+        for d, c in entry["_desc_counts"].items():
+            if c > best_count:
+                best_count = c
+                best_desc = d
+
+        products.append({
+            "StockCode": entry["StockCode"],
+            "Description": best_desc,
+            "DescriptionCount": len(entry["_desc_counts"]),
+            "JumlahFaktur": len(entry["_invoices"]),
+            "TotalQty": entry["TotalQty"],
+            "TotalOmzet": entry["TotalOmzet"],
+        })
+
+    return products
+
+
+def aggregate_countries(invoices, total_omzet):
+    """
+    Agregasi total omzet, kuantitas, dan jumlah faktur per Negara
+    menggunakan dictionary standar Python (tanpa pandas groupby).
+    """
+    country_map = {}
+
+    for inv in invoices.values():
+        country = inv["Country"]
+        inv_total = float(inv["TotalInvoice"])
+        inv_qty = sum(int(item["Quantity"]) for item in inv["Items"])
+
+        if country not in country_map:
+            country_map[country] = {
+                "Country": country,
+                "JumlahFaktur": 1,
+                "TotalQty": inv_qty,
+                "TotalOmzet": inv_total,
+            }
+        else:
+            entry = country_map[country]
+            entry["JumlahFaktur"] += 1
+            entry["TotalQty"] += inv_qty
+            entry["TotalOmzet"] += inv_total
+
+    countries = []
+    for entry in country_map.values():
+        share = (entry["TotalOmzet"] / total_omzet * 100) if total_omzet > 0 else 0.0
+        countries.append({
+            "Country": entry["Country"],
+            "JumlahFaktur": entry["JumlahFaktur"],
+            "TotalQty": entry["TotalQty"],
+            "TotalOmzet": entry["TotalOmzet"],
+            "PersentaseOmzet": share,
+        })
+
+    return countries
+
+
+# Agregasi data produk dan negara SEKALI saat server menyala
+products_agg = aggregate_products(loader.invoices)
+countries_agg = aggregate_countries(loader.invoices, loader.total_omzet)
+
+SORT_KEY_MAP = {
+    "omzet": (lambda x: x["TotalOmzet"], "Total Omzet"),
+    "qty": (lambda x: x["TotalQty"], "Total Kuantitas"),
+    "faktur": (lambda x: x["JumlahFaktur"], "Jumlah Faktur"),
+}
+
+VALID_LIMITS = {"5", "10", "25", "50", "all"}
+VALID_KATEGORI = {"semua", "produk", "negara"}
+
 @app.route("/")
 def index():
     """Halaman Beranda: kosong sesuai permintaan."""
@@ -79,8 +185,78 @@ def produk():
 
 @app.route("/peringkat")
 def peringkat():
-    """Halaman Peringkat: kosong sesuai permintaan."""
-    return render_template("peringkat.html")
+    """Halaman Peringkat Produk & Negara menggunakan algoritma Merge Sort."""
+    kategori = request.args.get("kategori", "semua").lower()
+    if kategori not in VALID_KATEGORI:
+        kategori = "semua"
+
+    sort_by = request.args.get("sort_by", "omzet").lower()
+    if sort_by not in SORT_KEY_MAP:
+        sort_by = "omzet"
+
+    order = request.args.get("order", "desc").lower()
+    if order not in ("desc", "asc"):
+        order = "desc"
+    is_reverse = (order == "desc")
+
+    limit = request.args.get("limit", "10").lower()
+    if limit not in VALID_LIMITS:
+        limit = "10"
+    limit_int = None if limit == "all" else int(limit)
+
+    sort_key_fn, sort_label = SORT_KEY_MAP[sort_by]
+
+    top_products = []
+    top_countries = []
+    sort_time_produk = None
+    sort_time_negara = None
+    max_product_val = 1.0
+    max_country_val = 1.0
+
+    # Pengurutan Produk menggunakan Merge Sort
+    if kategori in ("semua", "produk"):
+        start_t = time.perf_counter()
+        sorted_products = merge_sort(products_agg, key=sort_key_fn, reverse=is_reverse)
+        sort_time_produk = (time.perf_counter() - start_t) * 1000
+
+        if sorted_products:
+            peak_item = sorted_products[0] if is_reverse else sorted_products[-1]
+            max_product_val = float(sort_key_fn(peak_item)) or 1.0
+
+        top_products = sorted_products if limit_int is None else sorted_products[:limit_int]
+
+    # Pengurutan Negara menggunakan Merge Sort
+    if kategori in ("semua", "negara"):
+        start_t = time.perf_counter()
+        sorted_countries = merge_sort(countries_agg, key=sort_key_fn, reverse=is_reverse)
+        sort_time_negara = (time.perf_counter() - start_t) * 1000
+
+        if sorted_countries:
+            peak_country = sorted_countries[0] if is_reverse else sorted_countries[-1]
+            max_country_val = float(sort_key_fn(peak_country)) or 1.0
+
+        top_countries = sorted_countries if limit_int is None else sorted_countries[:limit_int]
+
+    total_sort_time = (sort_time_produk or 0.0) + (sort_time_negara or 0.0)
+
+    return render_template(
+        "peringkat.html",
+        kategori=kategori,
+        sort_by=sort_by,
+        sort_label=sort_label,
+        order=order,
+        limit=limit,
+        top_products=top_products,
+        top_countries=top_countries,
+        total_products=len(products_agg),
+        total_countries=len(countries_agg),
+        total_omzet=loader.total_omzet,
+        sort_time_produk=sort_time_produk,
+        sort_time_negara=sort_time_negara,
+        total_sort_time=total_sort_time,
+        max_product_val=max_product_val,
+        max_country_val=max_country_val,
+    )
 
 if __name__ == "__main__":
     app.run(debug=True)

@@ -364,6 +364,284 @@ main {
     color: #2c3e50;
 }
 
+/* ===== Ranking Page (Halaman Peringkat) ===== */
+.ranking-page {
+    width: 100%;
+    margin: 10px 0 30px 0;
+}
+
+.stat-card-accent {
+    border-top: 4px solid #3498db;
+}
+
+.stat-card-accent .stat-value {
+    color: #2980b9;
+}
+
+.filter-panel {
+    background: white;
+    padding: 20px 25px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    margin-bottom: 25px;
+}
+
+.filter-form {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(150px, 1fr)) auto;
+    gap: 15px;
+    align-items: end;
+}
+
+.filter-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 6px;
+}
+
+.filter-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    background-color: #fff;
+    color: #333;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.filter-group select:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+}
+
+.filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-filter {
+    width: auto;
+    padding: 10px 20px;
+    white-space: nowrap;
+}
+
+.btn-reset {
+    display: inline-block;
+    padding: 10px 14px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+    color: #555;
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.btn-reset:hover {
+    background-color: #f0f3f6;
+    color: #2c3e50;
+}
+
+.ranking-card {
+    background: white;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    margin-bottom: 25px;
+}
+
+.ranking-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #eee;
+}
+
+.ranking-card-header h3 {
+    color: #2c3e50;
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.badge-meta {
+    background-color: #eaf4fc;
+    color: #2980b9;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.ranking-subtitle {
+    color: #666;
+    font-size: 0.9rem;
+    margin-top: 4px;
+}
+
+.algo-pill {
+    background-color: #f4f6f8;
+    border: 1px solid #e2e8f0;
+    color: #2c3e50;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.ranking-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.ranking-table th,
+.ranking-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #eee;
+    vertical-align: middle;
+}
+
+.ranking-table th {
+    background-color: #f8f9fa;
+    color: #444;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ranking-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.ranking-table code {
+    background-color: #f1f5f9;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 0.88rem;
+    color: #2c3e50;
+}
+
+.col-rank {
+    width: 56px;
+    text-align: center;
+}
+
+.col-bar {
+    width: 110px;
+    text-align: left;
+}
+
+.text-left {
+    text-align: left;
+}
+
+.text-right {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.sort-link {
+    color: #444;
+    text-decoration: none;
+    transition: color 0.15s;
+}
+
+.sort-link:hover,
+.sort-link.active {
+    color: #2980b9;
+}
+
+.col-active {
+    font-weight: 700;
+    color: #2c3e50;
+}
+
+.rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    border-radius: 50%;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #555;
+    background-color: #f1f5f9;
+}
+
+.rank-1 {
+    background-color: #fef3c7;
+    color: #92400e;
+    border: 1px solid #f59e0b;
+}
+
+.rank-2 {
+    background-color: #e2e8f0;
+    color: #334155;
+    border: 1px solid #94a3b8;
+}
+
+.rank-3 {
+    background-color: #ffedd5;
+    color: #9a3412;
+    border: 1px solid #fb923c;
+}
+
+.desc-note {
+    font-size: 0.78rem;
+    color: #777;
+    margin-left: 6px;
+}
+
+.bar-track {
+    width: 100%;
+    height: 8px;
+    background-color: #edf2f7;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3498db, #2c3e50);
+    border-radius: 999px;
+}
+
+.bar-fill-country {
+    background: linear-gradient(90deg, #16a085, #2c3e50);
+}
+
+.empty-row {
+    color: #777;
+    padding: 25px 0;
+}
+
+.algo-info-box p {
+    font-size: 0.92rem;
+    line-height: 1.5;
+}
+
 /* ===== Footer ===== */
 footer {
     background-color: #2c3e50;
@@ -396,6 +674,14 @@ footer p {
     .stats-grid {
         grid-template-columns: 1fr 1fr;
     }
+
+    .filter-form {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .filter-actions {
+        grid-column: 1 / -1;
+    }
 }
 
 @media (max-width: 480px) {
@@ -404,6 +690,10 @@ footer p {
     }
     
     .invoice-meta {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-form {
         grid-template-columns: 1fr;
     }
 }
