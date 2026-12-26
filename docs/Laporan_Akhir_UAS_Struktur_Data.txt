@@ -1,0 +1,980 @@
+==============================================================================
+                                LAPORAN AKHIR
+                      PROYEK UJIAN AKHIR SEMESTER (UAS)
+                       STRUKTUR DATA DAN ALGORITMA
+==============================================================================
+
+
+          SISTEM ANALISIS TRANSAKSI DAN PENGINDEKSAN PRODUK
+          ONLINE RETAIL MENGGUNAKAN BINARY SEARCH TREE,
+          BINARY SEARCH, DAN MERGE SORT
+
+
+                        [GAMBAR: Logo UIN Syarif Hidayatullah Jakarta]
+
+
+                               Dosen Pengampu:
+                        Bapak Imam M. Shofi, MT.
+
+
+                                Disusun oleh:
+                                 Kelompok 1
+
+              1. Danuardi Saputro                  (1251420128)
+              2. Muhammad Haikal F                 (1251420020)
+              3. Risky Sheva Kurnia                (1251420066)
+              4. Faris Alfarizi Syaputra           (1251420022)
+
+
+                        PROGRAM STUDI TEKNIK INFORMATIKA
+                          FAKULTAS SAINS DAN TEKNOLOGI
+                    UNIVERSITAS ISLAM NEGERI SYARIF HIDAYATULLAH
+                                    JAKARTA
+                                      2026
+
+
+==============================================================================
+                                   ABSTRAK
+==============================================================================
+
+Data transaksi toko daring dapat mencapai ratusan ribu baris, sehingga pencarian dan pemeringkatan data membutuhkan struktur data dan algoritma yang tepat. Proyek ini membangun sistem berbasis web untuk mencari faktur, mencari produk, dan menampilkan peringkat produk serta negara menggunakan dataset Online Retail dari UCI Machine Learning Repository. Setelah dibersihkan, dataset berisi 397.884 baris transaksi, 18.532 faktur, 3.665 produk, dan 37 negara. Tiga konsep diimplementasikan sendiri dalam paket custom_ds, yaitu Binary Search untuk pencarian faktur, Balanced Binary Search Tree (BST) untuk pengindeksan produk, dan Merge Sort untuk pengurutan. Antarmuka web dibuat menggunakan Flask. Seluruh 13 unit test berhasil. Pada pengujian 200 sampel acak, Binary Search membutuhkan rata-rata 13,13 langkah dibandingkan 8.960,84 langkah pada Linear Search dan sekitar 278 kali lebih cepat. Balanced BST membutuhkan rata-rata 10,86 langkah dibandingkan 1.838,11 langkah dan sekitar 99,6 kali lebih cepat. Pada 4.000 data acak, Merge Sort sekitar 40 kali lebih cepat daripada Insertion Sort. Hasil ini menunjukkan bahwa pemilihan struktur data dan algoritma berpengaruh besar terhadap kinerja sistem, terutama ketika jumlah data terus bertambah.
+
+Kata kunci: struktur data, Binary Search, Binary Search Tree, Merge Sort, Online Retail, Flask
+
+
+==============================================================================
+                                  DAFTAR ISI
+==============================================================================
+
+ABSTRAK
+DAFTAR ISI
+DAFTAR GAMBAR
+DAFTAR TABEL
+
+BAB I    PENDAHULUAN
+         1.1 Latar Belakang
+         1.2 Rumusan Masalah
+         1.3 Tujuan
+         1.4 Manfaat
+         1.5 Batasan Masalah
+
+BAB II   LANDASAN TEORI
+         2.1 Struktur Data dan Algoritma
+         2.2 Kompleksitas Waktu (Notasi Big O)
+         2.3 Linear Search
+         2.4 Binary Search
+         2.5 Binary Search Tree
+         2.6 Merge Sort
+         2.7 Insertion Sort
+         2.8 Flask dan Pandas
+
+BAB III  METODOLOGI DAN PERANCANGAN SISTEM
+         3.1 Tahapan Pengerjaan
+         3.2 Dataset
+         3.3 Pembersihan Data
+         3.4 Arsitektur Sistem
+         3.5 Struktur Direktori Proyek
+         3.6 Pemilihan Struktur Data dan Algoritma
+         3.7 Perancangan Antarmuka
+
+BAB IV   IMPLEMENTASI
+         4.1 Pemuatan dan Pengolahan Data
+         4.2 Implementasi Binary Search
+         4.3 Implementasi Balanced Binary Search Tree
+         4.4 Implementasi Merge Sort
+         4.5 Implementasi Aplikasi Web
+         4.6 Hasil Analisis Data
+
+BAB V    PENGUJIAN DAN PEMBAHASAN
+         5.1 Lingkungan Pengujian
+         5.2 Pengujian Fungsional (Unit Test)
+         5.3 Pengujian Antarmuka Web
+         5.4 Pengujian Binary Search
+         5.5 Pengujian Balanced BST
+         5.6 Pengujian Merge Sort
+         5.7 Pembahasan
+         5.8 Keterbatasan Sistem
+
+BAB VI   PENUTUP
+         6.1 Kesimpulan
+         6.2 Saran
+
+DAFTAR PUSTAKA
+LAMPIRAN
+
+
+==============================================================================
+                                DAFTAR GAMBAR
+==============================================================================
+
+Gambar 3.1  Alur Tahapan Pengerjaan
+Gambar 3.2  Arsitektur Sistem
+Gambar 4.1  Tiga Tingkat Teratas Balanced BST Produk
+Gambar 4.2  Ilustrasi Merge Sort
+Gambar 4.3  Halaman Beranda
+Gambar 4.4  Halaman Pencarian Faktur
+Gambar 4.5  Halaman Pencarian Produk
+Gambar 4.6  Halaman Peringkat
+Gambar 5.1  Hasil Unit Test
+Gambar 5.2  Hasil Benchmark
+
+
+==============================================================================
+                                 DAFTAR TABEL
+==============================================================================
+
+Tabel 2.1  Perbandingan Kompleksitas
+Tabel 3.1  Atribut Dataset
+Tabel 3.2  Tahapan Pembersihan Data
+Tabel 3.3  Data Sebelum dan Sesudah Dibersihkan
+Tabel 3.4  Pemilihan Struktur Data dan Algoritma
+Tabel 4.1  Penelusuran Binary Search untuk Faktur 536365
+Tabel 4.2  Lima Negara dengan Omzet Tertinggi
+Tabel 4.3  Lima Produk dengan Omzet Tertinggi
+Tabel 4.4  Tren Bulanan
+Tabel 5.1  Daftar Unit Test
+Tabel 5.2  Pengujian Antarmuka Web
+Tabel 5.3  Binary Search dan Linear Search
+Tabel 5.4  Balanced BST dan Linear Search
+Tabel 5.5  Waktu Merge Sort pada Data Proyek
+Tabel 5.6  Merge Sort dan Insertion Sort
+
+
+==============================================================================
+                                    BAB I
+                                 PENDAHULUAN
+==============================================================================
+
+1.1 Latar Belakang
+------------------
+
+Setiap transaksi di toko daring menghasilkan data: nomor faktur, kode barang, jumlah barang, harga, waktu pembelian, dan negara pembeli. Semakin lama toko beroperasi, semakin banyak data yang terkumpul. Data tersebut baru berguna jika dapat dicari dengan cepat dan diringkas menjadi informasi, misalnya produk mana yang paling banyak menghasilkan uang.
+
+Cara paling sederhana untuk mencari data adalah memeriksanya satu per satu dari awal. Cara ini cukup untuk data kecil, tetapi menjadi boros ketika data membesar. Ibarat mencari satu nama di buku yang berisi belasan ribu nama, membaca dari halaman pertama tentu jauh lebih lama daripada membuka bagian tengah buku yang sudah urut abjad, lalu menentukan apakah harus maju atau mundur (Knuth, 1998).
+
+Mata kuliah Struktur Data dan Algoritma mempelajari cara menyimpan dan mengolah data secara efisien. Melalui proyek ini, kami menerapkan konsep tersebut pada data nyata, yaitu dataset Online Retail yang berisi transaksi ritel daring berbasis di Inggris pada Desember 2010 sampai Desember 2011. Kami membangun sebuah aplikasi web untuk mencari faktur, mencari produk, dan melihat peringkat bisnis. Algoritma pencarian dan pengurutan serta struktur pohonnya kami tulis sendiri agar cara kerjanya benar-benar dipahami. Perbandingan algoritma pengurutan dan pencarian pada aplikasi web juga pernah dilakukan, misalnya oleh Mevia et al. (2026) pada pengolahan data nilai mahasiswa.
+
+1.2 Rumusan Masalah
+-------------------
+
+a. Bagaimana mencari detail suatu faktur dengan cepat di antara 18.532 faktur?
+b. Bagaimana mengindeks dan mencari produk berdasarkan kode barang di antara 3.665 produk?
+c. Bagaimana menyusun peringkat produk dan negara tanpa memakai fungsi pengurutan bawaan Python?
+d. Seberapa besar perbedaan kinerja struktur data dan algoritma yang dipilih dibandingkan cara yang lebih sederhana?
+
+1.3 Tujuan
+----------
+
+a. Menerapkan Binary Search untuk pencarian faktur.
+b. Menerapkan Balanced Binary Search Tree untuk pengindeksan dan pencarian produk.
+c. Menerapkan Merge Sort untuk pengurutan faktur, produk, negara, dan data bulanan.
+d. Membangun aplikasi web sebagai antarmuka sistem.
+e. Mengukur dan membandingkan jumlah langkah serta waktu eksekusi algoritma.
+
+1.4 Manfaat
+-----------
+
+a. Bagi mahasiswa, proyek ini memberi contoh nyata penerapan teori struktur data pada data berukuran besar.
+b. Bagi pengelola toko, sistem membantu melihat detail transaksi, kinerja produk, negara penyumbang omzet, dan tren penjualan bulanan.
+c. Bagi pembaca lain, laporan ini dapat menjadi bahan belajar untuk membandingkan kinerja algoritma.
+
+1.5 Batasan Masalah
+-------------------
+
+a. Data yang digunakan terbatas pada dataset Online Retail periode 1 Desember 2010 sampai 9 Desember 2011.
+b. Transaksi pembatalan, transaksi tanpa identitas pelanggan, serta transaksi dengan jumlah atau harga tidak valid tidak diolah.
+c. Data disimpan di memori (RAM) selama aplikasi berjalan, tanpa basis data.
+d. Sistem bersifat baca saja: pengguna tidak dapat menambah, mengubah, atau menghapus data.
+e. Pencarian dilakukan dengan nomor faktur atau kode barang yang persis sama, termasuk huruf besar dan kecilnya.
+f. Nilai uang dinyatakan dalam Pound Sterling (£).
+
+
+==============================================================================
+                                    BAB II
+                               LANDASAN TEORI
+==============================================================================
+
+2.1 Struktur Data dan Algoritma
+-------------------------------
+
+Struktur data adalah cara menyusun data di dalam program agar mudah digunakan, contohnya list (daftar berurutan), dictionary (pasangan kunci dan nilai), dan tree (pohon). Algoritma adalah urutan langkah untuk menyelesaikan masalah. Keduanya saling berkaitan: susunan data menentukan algoritma apa yang dapat dipakai dan seberapa cepat hasilnya diperoleh (Goodrich et al., 2013).
+
+2.2 Kompleksitas Waktu (Notasi Big O)
+-------------------------------------
+
+Notasi Big O menggambarkan seberapa cepat jumlah pekerjaan sebuah algoritma bertambah ketika jumlah data (n) bertambah. Yang dilihat bukan waktu dalam detik, karena waktu bergantung pada komputer, melainkan pola pertumbuhannya (Cormen et al., 2022).
+
+a. O(1): jumlah langkah tetap, berapa pun banyaknya data.
+b. O(log n): setiap langkah membuang sekitar separuh data. Data menjadi dua kali lipat hanya menambah sekitar satu langkah.
+c. O(n): data dua kali lipat berarti langkah juga sekitar dua kali lipat.
+d. O(n log n): pola umum algoritma pengurutan yang efisien.
+e. O(n^2): data dua kali lipat membuat pekerjaan sekitar empat kali lipat.
+
+                   Tabel 2.1 Perbandingan Kompleksitas
+
++------------------+---------------+---------------+---------------------+
+| Algoritma        | Terbaik       | Rata-rata     | Terburuk            |
++------------------+---------------+---------------+---------------------+
+| Linear Search    | O(1)          | O(n)          | O(n)                |
+| Binary Search    | O(1)          | O(log n)      | O(log n)            |
+| Cari di BST      | O(1)          | O(log n)      | O(n) jika miring    |
+| Cari di BST      | O(1)          | O(log n)      | O(log n)            |
+|   seimbang       |               |               |                     |
+| Merge Sort       | O(n log n)    | O(n log n)    | O(n log n)          |
+| Insertion Sort   | O(n)          | O(n^2)        | O(n^2)              |
++------------------+---------------+---------------+---------------------+
+
+2.3 Linear Search
+-----------------
+
+Linear Search memeriksa data satu per satu dari awal sampai data ditemukan atau daftar habis. Kelebihannya sederhana dan tidak mensyaratkan data terurut. Kelemahannya, jika data yang dicari ada di posisi paling akhir atau tidak ada sama sekali, seluruh data harus diperiksa (Andika et al., 2026; Zamroni, 2025).
+
+2.4 Binary Search
+-----------------
+
+Binary Search mencari data pada daftar yang SUDAH TERURUT dengan cara membagi dua daerah pencarian. Cara ini efisien untuk data terurut berukuran besar (Tobing & Nainggolan, 2020; Zamroni, 2025). Langkahnya:
+
+1. Ambil data di posisi tengah.
+2. Jika sama dengan target, pencarian selesai.
+3. Jika data tengah lebih kecil dari target, cari di separuh kanan.
+4. Jika data tengah lebih besar dari target, cari di separuh kiri.
+5. Ulangi sampai data ditemukan atau daerah pencarian habis.
+
+Untuk n data, jumlah pemeriksaan paling banyak adalah floor(log2 n) + 1. Untuk 18.532 faktur, hasilnya hanya 15.
+
+2.5 Binary Search Tree
+----------------------
+
+Tree adalah struktur data berbentuk cabang yang terdiri dari simpul (node). Simpul paling atas disebut akar (root), dan setiap simpul dapat memiliki anak. Pada Binary Search Tree (BST), setiap simpul memiliki paling banyak dua anak dengan aturan (Sedgewick & Wayne, 2011):
+
+a. semua kunci di cabang kiri lebih kecil daripada kunci simpul; dan
+b. semua kunci di cabang kanan lebih besar daripada kunci simpul.
+
+Dengan aturan tersebut, pencarian cukup bergerak ke kiri atau kanan pada setiap simpul. Namun, kecepatan BST bergantung pada tingginya. Jika data dimasukkan dalam keadaan sudah urut ke BST biasa, semua simpul menjadi rantai ke satu arah dan kinerjanya sama seperti Linear Search. BST disebut seimbang jika pada setiap simpul selisih tinggi cabang kiri dan kanan tidak lebih dari satu.
+
+Traversal inorder (kiri, simpul, kanan) pada BST menghasilkan data yang terurut menaik.
+
+2.6 Merge Sort
+--------------
+
+Merge Sort adalah algoritma pengurutan dengan strategi divide and conquer (bagi dan taklukkan):
+
+1. Bagi daftar menjadi dua bagian.
+2. Urutkan masing-masing bagian dengan cara yang sama (rekursif), sampai tiap bagian berisi satu data.
+3. Gabungkan (merge) dua bagian terurut dengan selalu mengambil data terdepan yang sesuai urutan.
+
+Merge Sort memiliki kompleksitas O(n log n) pada semua kasus. Algoritma ini juga stabil, artinya data dengan nilai sama tetap berada pada urutan semula. Kekurangannya, ia membutuhkan memori tambahan untuk menampung bagian-bagian daftar (Cormen et al., 2022; Saptadi & Sari, 2012).
+
+2.7 Insertion Sort
+------------------
+
+Insertion Sort mengurutkan data seperti menyusun kartu di tangan: setiap data baru digeser ke posisi yang tepat di antara data yang sudah urut. Algoritma ini mudah dipahami tetapi rata-rata O(n^2). Pada proyek ini, Insertion Sort hanya dipakai sebagai pembanding saat pengujian, seperti perbandingan yang juga dilakukan oleh Saptadi dan Sari (2012).
+
+2.8 Flask dan Pandas
+--------------------
+
+Flask adalah kerangka kerja (framework) Python yang ringan untuk membuat aplikasi web. Pada proyek ini Flask menerima permintaan dari browser, memanggil fungsi pencarian atau pengurutan, lalu mengirim hasilnya sebagai halaman HTML (Grinberg, 2018). Pandas adalah pustaka Python untuk membaca dan mengolah data tabel; pada proyek ini Pandas dipakai untuk membaca berkas CSV dan membersihkan data (McKinney, 2010).
+
+
+==============================================================================
+                                   BAB III
+                    METODOLOGI DAN PERANCANGAN SISTEM
+==============================================================================
+
+3.1 Tahapan Pengerjaan
+----------------------
+
+                     Studi kasus dan pengumpulan dataset
+                                      |
+                                      v
+                        Eksplorasi dan pembersihan data
+                                      |
+                                      v
+                    Pemilihan struktur data dan algoritma
+                                      |
+                                      v
+                       Implementasi paket custom_ds
+                                      |
+                                      v
+                         Pembuatan aplikasi web Flask
+                                      |
+                                      v
+                        Unit test dan benchmark kinerja
+                                      |
+                                      v
+                              Penyusunan laporan
+
+                     Gambar 3.1 Alur Tahapan Pengerjaan
+
+3.2 Dataset
+-----------
+
+Dataset yang digunakan adalah Online Retail dari UCI Machine Learning Repository (Chen, 2015). Data tersedia terbuka dengan lisensi CC BY 4.0. Pada proyek ini data disimpan dalam berkas online_retail.csv yang berisi 541.909 baris. Data ini juga digunakan oleh Chen et al. (2012) untuk penelitian segmentasi pelanggan.
+
+                        Tabel 3.1 Atribut Dataset
+
++-------------+----------------+-------------------------------------------+
+| Atribut     | Tipe           | Keterangan                                |
++-------------+----------------+-------------------------------------------+
+| InvoiceNo   | Teks           | Nomor faktur; awalan C berarti pembatalan |
+| StockCode   | Teks           | Kode produk                               |
+| Description | Teks           | Nama atau deskripsi barang                |
+| Quantity    | Bilangan bulat | Jumlah unit                               |
+| InvoiceDate | Waktu          | Tanggal dan jam transaksi                 |
+| UnitPrice   | Desimal        | Harga satuan (£)                          |
+| CustomerID  | Teks           | Identitas pelanggan                       |
+| Country     | Teks           | Negara pelanggan                          |
++-------------+----------------+-------------------------------------------+
+
+3.3 Pembersihan Data
+--------------------
+
+Data mentah mengandung baris yang tidak layak dihitung sebagai penjualan. Penyaringan dilakukan berurutan seperti pada Tabel 3.2.
+
+                    Tabel 3.2 Tahapan Pembersihan Data
+
++-----+---------------------------------------------+---------------+
+| No  | Kriteria baris yang dibuang                 | Jumlah baris  |
++-----+---------------------------------------------+---------------+
+| 1   | CustomerID atau Description kosong          |       135.080 |
+| 2   | Faktur pembatalan (awalan C)                |         8.905 |
+| 3   | Quantity atau UnitPrice nol atau negatif    |            40 |
++-----+---------------------------------------------+---------------+
+| Total baris dibuang                               |       144.025 |
+| Baris bersih (73,42% dari data mentah)            |       397.884 |
++---------------------------------------------------+---------------+
+
+Setelah penyaringan, spasi berlebih pada deskripsi dihapus dan ditambahkan kolom TotalPrice dengan rumus:
+
+                      TotalPrice = Quantity x UnitPrice
+
+                 Tabel 3.3 Data Sebelum dan Sesudah Dibersihkan
+
++------------------------+--------------+---------------+
+| Metrik                 | Data Mentah  | Data Bersih   |
++------------------------+--------------+---------------+
+| Baris transaksi        |      541.909 |       397.884 |
+| Faktur unik            |       25.900 |        18.532 |
+| Produk unik            |        4.070 |         3.665 |
+| Pelanggan unik         |        4.372 |         4.338 |
+| Negara                 |           38 |            37 |
++------------------------+--------------+---------------+
+
+Total omzet dari data bersih adalah £8.911.407,90.
+
+3.4 Arsitektur Sistem
+---------------------
+
+Sistem dibagi menjadi beberapa lapisan agar setiap bagian memiliki satu tugas yang jelas.
+
+                              Pengguna (Browser)
+                                     ^  |
+                         halaman HTML|  |permintaan
+                                     |  v
+                 +-----------------------------------------+
+                 |              app.py (Flask)             |
+                 |  rute: /  /faktur  /produk  /peringkat  |
+                 +-----------------------------------------+
+                        |                        |
+                        v                        v
+            +----------------------+   +------------------------+
+            | data_loader.py       |   | custom_ds/             |
+            | baca, bersihkan,     |-->| searching.py           |
+            | kelompokkan,         |   | sorting.py             |
+            | agregasi data        |   | tree.py                |
+            +----------------------+   +------------------------+
+                        |
+                        v
+               online_retail.csv
+
+                        Gambar 3.2 Arsitektur Sistem
+
+Saat aplikasi dinyalakan, data dibaca dan dibersihkan satu kali. Setelah itu sistem menyiapkan daftar faktur terurut, ringkasan produk, ringkasan negara, tren bulanan, dan pohon produk. Semua disimpan di memori, sehingga permintaan pengguna tidak perlu membaca ulang berkas CSV.
+
+3.5 Struktur Direktori Proyek
+-----------------------------
+
+    UAS-Struktur-Data-Algoritma/
+    |-- app.py                         (aplikasi web Flask)
+    |-- data_loader.py                 (pemuatan dan agregasi data)
+    |-- online_retail.csv              (dataset)
+    |-- requirements.txt               (daftar pustaka Python)
+    |-- Laporan_Progres_Awal_UAS.ipynb (laporan progres awal)
+    |-- custom_ds/
+    |   |-- __init__.py
+    |   |-- searching.py               (Binary dan Linear Search)
+    |   |-- sorting.py                 (Merge Sort)
+    |   `-- tree.py                    (Balanced Product BST)
+    |-- templates/                     (base, index, faktur, produk, peringkat)
+    |-- static/
+    |   `-- style.css                  (tampilan web)
+    |-- benchmarks/                    (uji kecepatan)
+    `-- tests/
+        `-- test_ds.py                 (unit test)
+
+Pada tahap progres awal, antarmuka dirancang berupa menu teks (CLI) di main.py. Pada tahap akhir, rancangan tersebut diganti menjadi aplikasi web (app.py) agar lebih mudah digunakan.
+
+3.6 Pemilihan Struktur Data dan Algoritma
+-----------------------------------------
+
+             Tabel 3.4 Pemilihan Struktur Data dan Algoritma
+
++----------------------+------------------+--------------------------------+
+| Kebutuhan            | Solusi           | Alasan                         |
++----------------------+------------------+--------------------------------+
+| Cari faktur          | Binary Search    | Nomor faktur dapat diurutkan,  |
+|                      |                  | maksimal 15 pemeriksaan        |
+| Cari produk          | Balanced BST     | Pencarian O(log n) dan data    |
+|                      |                  | dapat ditelusuri secara urut   |
+| Peringkat dan urutan | Merge Sort       | O(n log n) di semua kasus dan  |
+|                      |                  | stabil                         |
+| Pengelompokan data   | Dictionary       | Akses berdasarkan kunci        |
+|                      | (bawaan Python)  | sangat cepat                   |
++----------------------+------------------+--------------------------------+
+
+3.7 Perancangan Antarmuka
+-------------------------
+
+Aplikasi memiliki empat halaman yang dihubungkan menu navigasi:
+
+a. Home: menu cepat dan grafik tren bulanan (omzet, jumlah faktur, unit terjual).
+b. Invoices: pencarian detail faktur berdasarkan nomor faktur.
+c. Products: pencarian detail produk berdasarkan kode barang.
+d. Rankings: peringkat produk dan negara dengan pilihan kategori, dasar urutan, arah urutan, dan jumlah baris.
+
+Teks pada antarmuka menggunakan bahasa Inggris yang sederhana.
+
+
+==============================================================================
+                                   BAB IV
+                                IMPLEMENTASI
+==============================================================================
+
+4.1 Pemuatan dan Pengolahan Data
+--------------------------------
+
+Kelas DataLoader pada data_loader.py membaca berkas CSV, menyaring baris sesuai Tabel 3.2, lalu mengelompokkan barang berdasarkan nomor faktur. Hasilnya berupa dictionary dengan nomor faktur sebagai kunci. Setiap faktur menyimpan tanggal, pelanggan, negara, daftar barang, dan total nilai.
+
+Selain itu terdapat tiga fungsi agregasi (peringkasan):
+
+a. aggregate_products: menghitung omzet, kuantitas, dan jumlah faktur setiap produk. Jika satu kode memiliki beberapa deskripsi, deskripsi yang paling sering muncul dipakai sebagai nama utama.
+b. aggregate_countries: menghitung omzet, kuantitas, jumlah faktur, dan persentase omzet setiap negara.
+c. aggregate_monthly_trends: merangkum omzet, faktur, dan unit per bulan, lalu mengurutkannya dengan Merge Sort.
+
+4.2 Implementasi Binary Search
+------------------------------
+
+Daftar nomor faktur diurutkan satu kali dengan Merge Sort. Pencarian kemudian dilakukan oleh fungsi berikut (custom_ds/searching.py, komentar diringkas):
+
+    def binary_search_with_steps(data, target, key=lambda x: x):
+        low = 0
+        high = len(data) - 1
+        steps = 0
+
+        while low <= high:
+            steps += 1
+            mid = (low + high) // 2
+            mid_val = key(data[mid])
+
+            if mid_val == target:
+                return mid, steps
+            if mid_val < target:
+                low = mid + 1
+            else:
+                high = mid - 1
+
+        return -1, steps
+
+Penjelasan:
+
+a. low dan high adalah batas daerah pencarian.
+b. mid adalah posisi tengah daerah tersebut.
+c. key menentukan bagian data yang dibandingkan, misalnya InvoiceNo.
+d. Nilai -1 menandakan data tidak ditemukan.
+e. steps menghitung jumlah pemeriksaan untuk keperluan pengujian.
+
+Contoh penelusuran nyata saat mencari faktur 536365 (faktur pertama) pada 18.532 faktur:
+
+         Tabel 4.1 Penelusuran Binary Search untuk Faktur 536365
+
++---------+-------+-------+--------+------------------+------------------+
+| Langkah | low   | high  | mid    | Nilai di tengah  | Keputusan        |
++---------+-------+-------+--------+------------------+------------------+
+| 1       | 0     | 18531 | 9265   | 559815           | ke kiri          |
+| 2       | 0     | 9264  | 4632   | 548351           | ke kiri          |
+| 3       | 0     | 4631  | 2315   | 542605           | ke kiri          |
+| 4       | 0     | 2314  | 1157   | 539225           | ke kiri          |
+| 5       | 0     | 1156  | 578    | 537681           | ke kiri          |
+| 6       | 0     | 577   | 288    | 536972           | ke kiri          |
+| 7       | 0     | 287   | 143    | 536621           | ke kiri          |
+| 8       | 0     | 142   | 71     | 536531           | ke kiri          |
+| 9       | 0     | 70    | 35     | 536403           | ke kiri          |
+| 10      | 0     | 34    | 17     | 536384           | ke kiri          |
+| 11      | 0     | 16    | 8      | 536373           | ke kiri          |
+| 12      | 0     | 7     | 3      | 536368           | ke kiri          |
+| 13      | 0     | 2     | 1      | 536366           | ke kiri          |
+| 14      | 0     | 0     | 0      | 536365           | DITEMUKAN        |
++---------+-------+-------+--------+------------------+------------------+
+
+Hasilnya adalah faktur milik pelanggan 17850 dari United Kingdom, tanggal 1 Desember 2010, berisi 7 jenis barang dengan total £139,12.
+
+4.3 Implementasi Balanced Binary Search Tree
+--------------------------------------------
+
+Setiap simpul (ProductBSTNode) menyimpan kode barang sebagai kunci, deskripsi, total kuantitas, total omzet, jumlah faktur, serta penunjuk ke anak kiri dan kanan.
+
+Agar pohon seimbang, produk tidak dimasukkan satu per satu. Data lebih dulu diurutkan berdasarkan StockCode, lalu data TENGAH dijadikan akar. Separuh kiri membentuk cabang kiri dan separuh kanan membentuk cabang kanan, diulang secara rekursif:
+
+    def _build_mid(self, records, low, high):
+        if low > high:
+            return None
+        mid = (low + high) // 2
+        r = records[mid]
+        node = ProductBSTNode(r["StockCode"], r["Descs"], r["Qty"],
+                              r["Omzet"], r["Inv"], r["Primary"])
+        node.left = self._build_mid(records, low, mid - 1)
+        node.right = self._build_mid(records, mid + 1, high)
+        return node
+
+Pohon yang terbentuk dari 3.665 produk memiliki tinggi 12. Tiga tingkat teratasnya sebagai berikut:
+
+                                   22991
+                         _________/     \_________
+                        /                         \
+                     21984                       79321
+                    /     \                     /     \
+                 21263   22514               23483   85071C
+
+             Gambar 4.1 Tiga Tingkat Teratas Balanced BST Produk
+
+Kode barang dibandingkan sebagai TEKS, bukan angka, karena sebagian kode mengandung huruf (misalnya 85123A atau POST). Teks dibandingkan karakter demi karakter dari kiri, seperti urutan kata di kamus.
+
+Pencarian dimulai dari akar. Jika kode yang dicari sama dengan kode simpul, data dikembalikan. Jika lebih kecil, pencarian turun ke kiri; jika lebih besar, turun ke kanan. Karena tinggi pohon 12, pencarian paling lama hanya memeriksa 12 simpul.
+
+Kelas ProductBST juga menyediakan operasi berikut:
+
+a. insert: menambah produk baru atau memperbarui produk yang sudah ada.
+b. search dan search_with_steps: mencari produk.
+c. inorder: mengambil seluruh produk secara terurut.
+d. height: menghitung tinggi pohon.
+e. is_balanced: memeriksa keseimbangan pohon.
+f. build_balanced dan from_invoices: membangun pohon seimbang.
+
+Sebagian besar operasi penelusuran ditulis secara iteratif (memakai perulangan) sehingga pohon yang miring tidak menimbulkan galat batas rekursi. Perlu dicatat bahwa fungsi insert tidak menyeimbangkan pohon secara otomatis. Keseimbangan dijamin oleh build_balanced pada saat pohon dibangun.
+
+4.4 Implementasi Merge Sort
+---------------------------
+
+    def merge_sort(data, key=lambda x: x, reverse=False):
+        if len(data) <= 1:
+            return data
+
+        mid = len(data) // 2
+        left = merge_sort(data[:mid], key=key, reverse=reverse)
+        right = merge_sort(data[mid:], key=key, reverse=reverse)
+        return _merge(left, right, key, reverse)
+
+Fungsi _merge membandingkan elemen terdepan dari kedua bagian, lalu mengambil yang lebih kecil (urutan menaik) atau lebih besar (reverse=True). Jika nilainya sama, elemen dari bagian kiri diambil lebih dulu sehingga pengurutan tetap stabil.
+
+Contoh pengurutan omzet lima negara (dalam ribuan £) dari besar ke kecil:
+
+    Awal            [228,9 | 7308,4 | 209,0 | 285,4 | 265,5]
+                              /                  \
+    Bagi            [228,9, 7308,4]        [209,0, 285,4, 265,5]
+                       /       \              /            \
+    Bagi           [228,9]  [7308,4]      [209,0]    [285,4, 265,5]
+                       \       /              \            /
+    Gabung          [7308,4, 228,9]        [285,4, 265,5, 209,0]
+                              \                  /
+    Hasil           [7308,4, 285,4, 265,5, 228,9, 209,0]
+
+                        Gambar 4.2 Ilustrasi Merge Sort
+
+Merge Sort digunakan untuk mengurutkan nomor faktur, peringkat produk dan negara, tren bulanan, daftar variasi deskripsi, serta data sebelum pohon dibangun.
+
+4.5 Implementasi Aplikasi Web
+-----------------------------
+
+a. Halaman Beranda
+
+Halaman beranda menampilkan tiga kartu menu dan grafik tren bulanan yang dapat diganti antara Revenue, Invoices, dan Units Sold. Grafik digambar dengan SVG dan JavaScript, dan nilai tiap bulan muncul saat titik disorot.
+
+    +--------------------------------------------------------------+
+    | [GAMBAR 4.3: Tangkapan layar halaman Home]                   |
+    | Alamat: http://127.0.0.1:5000/                               |
+    +--------------------------------------------------------------+
+                        Gambar 4.3 Halaman Beranda
+
+b. Halaman Pencarian Faktur
+
+Pengguna memasukkan nomor faktur. Sistem menjalankan Binary Search, lalu menampilkan tanggal, pelanggan, negara, total unit, total nilai, dan daftar barang. Jika tidak ada, muncul pesan bahwa faktur tidak ditemukan.
+
+    +--------------------------------------------------------------+
+    | [GAMBAR 4.4: Tangkapan layar hasil pencarian faktur 536365]  |
+    +--------------------------------------------------------------+
+                    Gambar 4.4 Halaman Pencarian Faktur
+
+c. Halaman Pencarian Produk
+
+Pengguna memasukkan kode barang, misalnya 85123A. Sistem mencarinya pada Balanced BST, lalu menampilkan deskripsi, jumlah faktur, unit terjual, dan total omzet.
+
+    +--------------------------------------------------------------+
+    | [GAMBAR 4.5: Tangkapan layar hasil pencarian produk 85123A]  |
+    +--------------------------------------------------------------+
+                    Gambar 4.5 Halaman Pencarian Produk
+
+d. Halaman Peringkat
+
+Pengguna memilih kategori (semua, produk, atau negara), dasar urutan (omzet, kuantitas, atau jumlah faktur), arah (tertinggi atau terendah), dan jumlah baris (5, 10, 25, 50, atau semua). Judul kolom juga dapat diklik untuk mengurutkan. Setiap permintaan diurutkan dengan Merge Sort. Batang skala membantu membandingkan nilai secara visual.
+
+    +--------------------------------------------------------------+
+    | [GAMBAR 4.6: Tangkapan layar halaman Rankings, Top 10 omzet] |
+    +--------------------------------------------------------------+
+                        Gambar 4.6 Halaman Peringkat
+
+4.6 Hasil Analisis Data
+-----------------------
+
+a. Negara
+
+                 Tabel 4.2 Lima Negara dengan Omzet Tertinggi
+
++-----+------------------+----------------+-----------+-----------+
+| No  | Negara           | Omzet (£)      | Faktur    | Porsi     |
++-----+------------------+----------------+-----------+-----------+
+| 1   | United Kingdom   |   7.308.391,55 |    16.646 |    82,01% |
+| 2   | Netherlands      |     285.446,34 |        94 |     3,20% |
+| 3   | EIRE             |     265.545,90 |       260 |     2,98% |
+| 4   | Germany          |     228.867,14 |       457 |     2,57% |
+| 5   | France           |     209.024,05 |       389 |     2,35% |
++-----+------------------+----------------+-----------+-----------+
+
+United Kingdom mendominasi dengan 82,01% omzet. Netherlands berada di urutan kedua walaupun jumlah fakturnya hanya 94, yang menunjukkan nilai belanja per fakturnya besar.
+
+b. Produk
+
+                 Tabel 4.3 Lima Produk dengan Omzet Tertinggi
+
++--------+------------------------------------+------------+--------+--------+
+| Kode   | Deskripsi                          | Omzet (£)  | Unit   | Faktur |
++--------+------------------------------------+------------+--------+--------+
+| 23843  | PAPER CRAFT , LITTLE BIRDIE        | 168.469,60 | 80.995 |      1 |
+| 22423  | REGENCY CAKESTAND 3 TIER           | 142.592,95 | 12.402 |  1.703 |
+| 85123A | WHITE HANGING HEART T-LIGHT HOLDER | 100.603,50 | 36.782 |  1.978 |
+| 85099B | JUMBO BAG RED RETROSPOT            |  85.220,78 | 46.181 |  1.600 |
+| 23166  | MEDIUM CERAMIC TOP STORAGE JAR     |  81.416,73 | 77.916 |    195 |
++--------+------------------------------------+------------+--------+--------+
+
+Produk 23843 berada di peringkat pertama hanya dari SATU faktur dengan 80.995 unit. Artinya, peringkat omzet saja belum cukup untuk menilai produk yang benar-benar populer. Jika diurutkan berdasarkan jumlah faktur, produk 85123A menjadi yang pertama (1.978 faktur).
+
+c. Tren Bulanan
+
+                            Tabel 4.4 Tren Bulanan
+
++-------------+------------------+-----------+---------------+
+| Bulan       | Omzet (£)        | Faktur    | Unit terjual  |
++-------------+------------------+-----------+---------------+
+| Des 2010    |       572.713,89 |     1.400 |       312.265 |
+| Jan 2011    |       569.445,04 |       987 |       349.098 |
+| Feb 2011    |       447.137,35 |       997 |       265.622 |
+| Mar 2011    |       595.500,76 |     1.321 |       348.503 |
+| Apr 2011    |       469.200,36 |     1.149 |       292.222 |
+| Mei 2011    |       678.594,56 |     1.555 |       373.601 |
+| Jun 2011    |       661.213,69 |     1.393 |       363.699 |
+| Jul 2011    |       600.091,01 |     1.331 |       369.420 |
+| Agu 2011    |       645.343,90 |     1.280 |       398.121 |
+| Sep 2011    |       952.838,38 |     1.755 |       544.897 |
+| Okt 2011    |     1.039.318,79 |     1.929 |       593.900 |
+| Nov 2011    |     1.161.817,38 |     2.657 |       669.051 |
+| Des 2011*   |       518.192,79 |       778 |       287.413 |
++-------------+------------------+-----------+---------------+
+* Data Desember 2011 hanya sampai tanggal 9.
+
+Omzet meningkat tajam mulai September dan memuncak pada November 2011. Kemungkinan hal ini berkaitan dengan belanja menjelang musim liburan, tetapi dataset satu tahun belum cukup untuk memastikan pola musiman. Angka Desember 2011 terlihat turun karena datanya belum sebulan penuh.
+
+
+==============================================================================
+                                    BAB V
+                          PENGUJIAN DAN PEMBAHASAN
+==============================================================================
+
+5.1 Lingkungan Pengujian
+------------------------
+
+Pengujian waktu eksekusi dilakukan pada sistem operasi Windows 11 Pro 64-bit dengan prosesor Intel(R) Core(TM) i7-10610U CPU @ 1.80GHz, RAM 24 GB, dan Python 3.14.2. Waktu eksekusi dapat bervariasi pada perangkat lain, sedangkan jumlah langkah algoritma tetap sama untuk data dan sampel yang sama.
+
+Pengukuran waktu pencarian dilakukan berulang (500 kali untuk tiap skenario dan 50 kali untuk tiap sampel acak) lalu dirata-ratakan agar hasilnya stabil.
+
+5.2 Pengujian Fungsional (Unit Test)
+------------------------------------
+
+Unit test memeriksa apakah setiap fungsi memberikan hasil yang benar, termasuk kasus khusus seperti daftar kosong.
+
+                          Tabel 5.1 Daftar Unit Test
+
++-----+----------------------------------------------------------+----------+
+| No  | Hal yang diuji                                           | Hasil    |
++-----+----------------------------------------------------------+----------+
+| 1   | Merge Sort: data acak, kosong, satu data, menurun        | Berhasil |
+| 2   | Binary Search: awal, akhir, tengah, tidak ada, kosong    | Berhasil |
+| 3   | Binary Search dengan data teks dan key                   | Berhasil |
+| 4   | Batas jumlah langkah Binary Search                       | Berhasil |
+| 5   | Linear Search                                            | Berhasil |
+| 6   | Jumlah langkah Linear Search                             | Berhasil |
+| 7   | BST kosong                                               | Berhasil |
+| 8   | Penyisipan produk dan deskripsi ganda                    | Berhasil |
+| 9   | Traversal inorder menghasilkan urutan benar              | Berhasil |
+| 10  | Pembangunan BST seimbang dari 1.023 data                 | Berhasil |
+| 11  | Penggabungan produk dengan kode yang sama                | Berhasil |
+| 12  | Pembangunan BST dari data faktur                         | Berhasil |
+| 13  | BST miring 1.500 data tanpa galat rekursi                | Berhasil |
++-----+----------------------------------------------------------+----------+
+
+Seluruh 13 pengujian berhasil. Perintah yang digunakan:
+
+    python -m unittest tests/test_ds.py -v
+
+    +--------------------------------------------------------------+
+    | [GAMBAR 5.1: Tangkapan layar terminal hasil unit test]       |
+    +--------------------------------------------------------------+
+                        Gambar 5.1 Hasil Unit Test
+
+5.3 Pengujian Antarmuka Web
+---------------------------
+
+                        Tabel 5.2 Pengujian Antarmuka Web
+
++-----+----------------------------+-----------------------------+----------+
+| No  | Skenario                   | Hasil yang diharapkan       | Status   |
++-----+----------------------------+-----------------------------+----------+
+| 1   | Membuka halaman Home       | Menu dan grafik tampil      | Berhasil |
+| 2   | Mencari faktur 536365      | Detail faktur tampil        | Berhasil |
+| 3   | Mencari faktur C536379     | Pesan tidak ditemukan       | Berhasil |
+| 4   | Mencari produk 85123A      | Detail produk tampil        | Berhasil |
+| 5   | Mencari produk 85123a      | Pesan tidak ditemukan       | Berhasil |
+| 6   | Peringkat Top 5 negara     | 5 negara tampil terurut     | Berhasil |
+| 7   | Mengganti urutan ke Lowest | Nilai terkecil di atas      | Berhasil |
++-----+----------------------------+-----------------------------+----------+
+
+Faktur C536379 adalah faktur pembatalan sehingga memang tidak ada pada data bersih.
+
+5.4 Pengujian Binary Search
+---------------------------
+
+Pengujian dilakukan pada 18.532 faktur terurut.
+
+                  Tabel 5.3 Binary Search dan Linear Search
+
++------------------+--------+---------+---------+-----------+-----------+
+| Skenario         | Target | Langkah | Langkah | Waktu BS  | Waktu LS  |
+|                  |        | BS      | LS      | (ms)      | (ms)      |
++------------------+--------+---------+---------+-----------+-----------+
+| Elemen pertama   | 536365 |      14 |       1 |   0,00202 |   0,00021 |
+| Kuartil 25%      | 548353 |      14 |   4.634 |   0,00207 |   0,31437 |
+| Elemen tengah    | 559815 |       1 |   9.266 |   0,00026 |   0,61908 |
+| Kuartil 75%      | 570836 |      14 |  13.900 |   0,00220 |   0,98399 |
+| Elemen terakhir  | 581587 |      15 |  18.532 |   0,00217 |   1,27793 |
+| Tidak ditemukan  | 999999 |      15 |  18.532 |   0,00228 |   1,25269 |
++------------------+--------+---------+---------+-----------+-----------+
+| Rata-rata        | acak   |   13,13 |8.960,84 |   0,00242 |   0,67148 |
+| (200 sampel)     |        |         |         |           |           |
++------------------+--------+---------+---------+-----------+-----------+
+
+Binary Search rata-rata sekitar 278 kali lebih cepat. Waktunya juga tetap sangat kecil di mana pun posisi target. Sebaliknya, waktu Linear Search naik mengikuti posisi target.
+
+Ada satu pengecualian yang wajar: untuk elemen pertama, Linear Search lebih cepat karena langsung menemukannya pada langkah ke-1, sedangkan Binary Search tetap harus membagi daftar 14 kali.
+
+5.5 Pengujian Balanced BST
+--------------------------
+
+Pengujian dilakukan pada 3.665 produk. Tinggi pohon adalah 12, sama dengan batas teori floor(log2 3665) + 1 = 12.
+
+                  Tabel 5.4 Balanced BST dan Linear Search
+
++------------------+--------+---------+---------+-----------+-----------+
+| Skenario         | Target | Langkah | Langkah | Waktu BST | Waktu LS  |
+|                  |        | BST     | LS      | (ms)      | (ms)      |
++------------------+--------+---------+---------+-----------+-----------+
+| Elemen pertama   | 10002  |      11 |       1 |   0,00076 |   0,00020 |
+| Akar pohon       | 22991  |       1 |   1.833 |   0,00014 |   0,08791 |
+| Kuartil 25%      | 21985  |      11 |     917 |   0,00075 |   0,04374 |
+| Kuartil 75%      | 79321  |       2 |   2.749 |   0,00020 |   0,13129 |
+| Elemen terakhir  | POST   |      12 |   3.665 |   0,00075 |   0,12397 |
+| Tidak ditemukan  | 999999 |      12 |   3.665 |   0,00086 |   0,14274 |
++------------------+--------+---------+---------+-----------+-----------+
+| Rata-rata        | acak   |   10,86 |1.838,11 |   0,00087 |   0,08658 |
+| (200 sampel)     |        |         |         |           |           |
++------------------+--------+---------+---------+-----------+-----------+
+
+Balanced BST rata-rata sekitar 99,6 kali lebih cepat. Jumlah langkahnya ditentukan oleh kedalaman simpul, bukan posisi data pada daftar.
+
+5.6 Pengujian Merge Sort
+------------------------
+
+Hasil Merge Sort dicocokkan dengan fungsi sorted() bawaan Python. Fungsi bawaan ini hanya dipakai sebagai kunci jawaban pada pengujian, tidak dipakai oleh aplikasi.
+
+                 Tabel 5.5 Waktu Merge Sort pada Data Proyek
+
++---------------------------+---------------+-------------------+
+| Data                      | Jumlah (n)    | Waktu (ms)        |
++---------------------------+---------------+-------------------+
+| Negara berdasarkan omzet  |            37 |            0,0678 |
+| Produk berdasarkan omzet  |         3.665 |           14,6340 |
+| Produk berdasarkan unit   |         3.665 |           14,6019 |
+| Produk berdasarkan faktur |         3.665 |           14,0078 |
+| Nomor faktur              |        18.532 |           50,3366 |
++---------------------------+---------------+-------------------+
+
+Perbandingan dengan Insertion Sort dilakukan pada angka acak. Tabel 5.6 menampilkan nilai tengah (median) dari tiga kali percobaan.
+
+                    Tabel 5.6 Merge Sort dan Insertion Sort
+
++----------+------------------+----------------------+-------------+
+| n        | Merge Sort (ms)  | Insertion Sort (ms)  | Perbandingan|
++----------+------------------+----------------------+-------------+
+|      250 |             0,59 |                 1,70 |     2,9 x   |
+|      500 |             1,30 |                 7,53 |     5,8 x   |
+|    1.000 |             2,86 |                35,07 |    12,3 x   |
+|    2.000 |             6,32 |               144,02 |    22,8 x   |
+|    4.000 |            13,74 |               573,83 |    41,8 x   |
++----------+------------------+----------------------+-------------+
+
+Setiap kali n digandakan dari 1.000, waktu Merge Sort naik sedikit di atas dua kali, sedangkan Insertion Sort naik sekitar empat kali. Pola ini sesuai dengan teori O(n log n) dan O(n^2). Semakin besar data, semakin lebar selisihnya.
+
+    +--------------------------------------------------------------+
+    | [GAMBAR 5.2: Tangkapan layar hasil benchmark, atau grafik    |
+    |  garis dari Tabel 5.6]                                       |
+    +--------------------------------------------------------------+
+                        Gambar 5.2 Hasil Benchmark
+
+5.7 Pembahasan
+--------------
+
+a. Apakah mengurutkan data dulu itu menguntungkan?
+
+Binary Search mensyaratkan data terurut, dan pengurutan memerlukan waktu sekitar 50 ms. Setiap pencarian menghemat sekitar 0,67 ms dibandingkan Linear Search. Jadi, biaya pengurutan sudah "terbayar" setelah kira-kira 75 pencarian. Karena pengurutan hanya dilakukan sekali saat aplikasi dinyalakan, pendekatan ini menguntungkan untuk sistem yang sering dipakai.
+
+b. Mengapa memakai BST, padahal Python memiliki dictionary?
+
+Dictionary dapat mencari berdasarkan kunci dengan rata-rata O(1), sehingga untuk pencarian kunci yang persis sama, dictionary umumnya lebih cepat daripada BST. BST dipilih karena proyek ini bertujuan menerapkan struktur pohon, dan BST menjaga urutan kunci. Sifat tersebut memungkinkan pengembangan fitur seperti pencarian rentang kode, yang tidak dapat dilakukan secara langsung dengan dictionary.
+
+c. Mengapa memakai Merge Sort?
+
+Kinerja Merge Sort konsisten O(n log n) dan stabil. Pada peringkat bisnis, kestabilan berarti data dengan nilai sama tidak bertukar posisi secara tidak terduga. Konsekuensinya adalah pemakaian memori tambahan, yang masih kecil untuk ukuran data proyek ini.
+
+d. Waktu dan jumlah langkah
+
+Perbandingan waktu tidak selalu sama dengan perbandingan langkah. Misalnya, rata-rata langkah Binary Search sekitar 682 kali lebih sedikit daripada Linear Search, tetapi waktunya "hanya" 278 kali lebih cepat. Penyebabnya, satu langkah Binary Search (menghitung titik tengah dan membandingkan) lebih berat daripada satu langkah Linear Search.
+
+5.8 Keterbatasan Sistem
+-----------------------
+
+a. Variasi deskripsi produk belum tampil pada halaman Products. Data ringkasan yang dipakai untuk membangun pohon di app.py hanya membawa nama utama, sehingga variasi deskripsi tidak ikut tersimpan di simpul. Halaman Rankings tetap menunjukkan jumlah variasinya.
+b. Pencarian membedakan huruf besar dan kecil, sehingga 85123a tidak ditemukan.
+c. Pencarian hanya berdasarkan kode atau nomor yang persis, belum bisa mencari dengan nama produk.
+d. Data dimuat ke memori, sehingga kebutuhan RAM bertambah mengikuti ukuran data.
+e. BST tidak menyeimbangkan diri saat ada penyisipan baru.
+f. Belum ada fitur menambah atau mengubah data dan belum ada login pengguna.
+
+
+==============================================================================
+                                   BAB VI
+                                   PENUTUP
+==============================================================================
+
+6.1 Kesimpulan
+--------------
+
+a. Binary Search berhasil diterapkan untuk pencarian faktur. Dari 18.532 faktur, pencarian membutuhkan paling banyak 15 langkah dan rata-rata sekitar 278 kali lebih cepat daripada Linear Search.
+b. Balanced BST berhasil mengindeks 3.665 produk dengan tinggi pohon 12. Pencariannya rata-rata sekitar 99,6 kali lebih cepat daripada Linear Search.
+c. Merge Sort berhasil digunakan untuk peringkat dan pengurutan tanpa fungsi pengurutan bawaan pada kode aplikasi. Pada 4.000 data, algoritma ini sekitar 40 kali lebih cepat daripada Insertion Sort.
+d. Sistem web berhasil menyajikan pencarian faktur, pencarian produk, peringkat, dan tren bulanan. Paket custom_ds juga lolos seluruh 13 unit test.
+e. Analisis data menunjukkan United Kingdom menyumbang 82,01% omzet dan penjualan memuncak pada November 2011.
+
+6.2 Saran
+---------
+
+a. Menyertakan seluruh variasi deskripsi saat membangun pohon produk, misalnya dengan memakai ProductBST.from_invoices di app.py.
+b. Menyeragamkan masukan kode barang menjadi huruf besar sebelum pencarian.
+c. Menambahkan pencarian berdasarkan nama produk.
+d. Menerapkan AVL Tree atau Red-Black Tree jika data produk sering bertambah.
+e. Menggunakan basis data agar data tidak harus dimuat ulang setiap aplikasi dinyalakan.
+f. Menambahkan analisis pelanggan, misalnya segmentasi berdasarkan RFM (Recency, Frequency, Monetary) seperti yang dilakukan Chen et al. (2012).
+
+
+==============================================================================
+                               DAFTAR PUSTAKA
+==============================================================================
+
+Andika, E. A., Herlambang, B. A., & Sari, N. L. D. M. (2026). Komparasi metode akses data sekuensial dan logaritmik berdasarkan validitas skenario pengarsipan. Sistemasi: Jurnal Sistem Informasi, 15(8), 3145–3154. https://sistemasi.ftik.unisi.ac.id/index.php/stmsi/article/download/6768/1357
+
+Chen, D. (2015). Online retail [Data set]. UCI Machine Learning Repository. https://doi.org/10.24432/C5BW33
+
+Chen, D., Sain, S. L., & Guo, K. (2012). Data mining for the online retail industry: A case study of RFM model-based customer segmentation using data mining. Journal of Database Marketing & Customer Strategy Management, 19(3), 197–208. https://doi.org/10.1057/dbm.2012.17
+
+Cormen, T. H., Leiserson, C. E., Rivest, R. L., & Stein, C. (2022). Introduction to algorithms (4th ed.). MIT Press.
+
+Goodrich, M. T., Tamassia, R., & Goldwasser, M. H. (2013). Data structures and algorithms in Python. Wiley.
+
+Grinberg, M. (2018). Flask web development: Developing web applications with Python (2nd ed.). O’Reilly Media.
+
+Knuth, D. E. (1998). The art of computer programming: Vol. 3. Sorting and searching (2nd ed.). Addison-Wesley.
+
+McKinney, W. (2010). Data structures for statistical computing in Python. In S. van der Walt & J. Millman (Eds.), Proceedings of the 9th Python in Science Conference (pp. 56–61). https://doi.org/10.25080/Majora-92bf1922-00a
+
+Mevia, N. A. O., Marbun, Y. K., Putri, M. D., & Sitompul, Y. R. (2026). Perbandingan algoritma divide and conquer dan searching pada pengolahan data nilai mahasiswa berbasis web. Teknik: Jurnal Ilmu Teknik dan Informatika, 6(1), 60–79. https://doi.org/10.51903/teknik.v6i1.1145
+
+Saptadi, A. H., & Sari, D. W. (2012). Analisis algoritma insertion sort, merge sort dan implementasinya dalam bahasa pemrograman C++. Jurnal Infotel, 4(2), 10–17. https://core.ac.uk/download/288224758.pdf
+
+Sedgewick, R., & Wayne, K. (2011). Algorithms (4th ed.). Addison-Wesley.
+
+Tobing, F. A. T., & Nainggolan, R. (2020). Analisis perbandingan penggunaan metode binary search dengan regular search expression. METHOMIKA: Jurnal Manajemen Informatika & Komputerisasi Akuntansi, 4(2), 168–172. https://doi.org/10.46880/jmika.Vol4No2.pp168-172
+
+Zamroni, A. (2025). Perbandingan efisiensi algoritma linear search dengan algoritma binary search. Maliki Interdisciplinary Journal, 3(4), 86–92. https://urj.uin-malang.ac.id/index.php/mij/article/view/13620
+
+
+==============================================================================
+                                  LAMPIRAN
+==============================================================================
+
+Lampiran 1. Repositori Kode Sumber
+----------------------------------
+
+https://github.com/dnnuuyzzo/UAS-Struktur-Data-Algoritma
+
+Lampiran 2. Cara Menjalankan Aplikasi
+-------------------------------------
+
+Disarankan memakai Python 3.12 karena versi pustaka yang dikunci pada requirements.txt belum mendukung pemasangan langsung di Python 3.13.
+
+    git clone https://github.com/dnnuuyzzo/UAS-Struktur-Data-Algoritma.git
+    cd UAS-Struktur-Data-Algoritma
+    python -m venv .venv
+
+    .venv\Scripts\activate          (Windows)
+    source .venv/bin/activate       (Linux atau macOS)
+
+    pip install -r requirements.txt
+    python app.py
+
+Buka http://127.0.0.1:5000 pada browser.
+
+Menjalankan pengujian:
+
+    python -m unittest tests/test_ds.py -v
+    python benchmarks/benchmark_searching.py
+    python benchmarks/benchmark_tree.py
+    python benchmarks/benchmark_sorting.py
+
+Lampiran 3. Pembagian Tugas Kelompok
+------------------------------------
+
++-----+---------------------------+-----------------------------------------------+
+| No  | Nama Lengkap              | Tugas Utama                                   |
++-----+---------------------------+-----------------------------------------------+
+| 1   | Danuardi Saputro          | Pengelolaan dataset, arsitektur, dan web      |
+| 2   | Muhammad Haikal F         | Implementasi dan pengujian Searching          |
+| 3   | Risky Sheva Kurnia        | Implementasi dan pengujian Sorting            |
+| 4   | Faris Alfarizi Syaputra   | Implementasi dan pengujian Tree               |
++-----+---------------------------+-----------------------------------------------+
+

@@ -77,3 +77,4 @@ def run_benchmark(csv_path=ROOT_DIR / "online_retail.csv", repeats=20):
 
 if __name__ == "__main__":
     run_benchmark()
+    print()
