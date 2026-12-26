@@ -4,6 +4,7 @@ from custom_ds.sorting import merge_sort
 from custom_ds.searching import (
     binary_search,
     binary_search_with_steps,
+    binary_search_with_trace,
     linear_search,
     linear_search_with_steps,
 )
@@ -58,6 +59,18 @@ class TestCustomDS(unittest.TestCase):
 
         idx_empty, steps_empty = binary_search_with_steps([], 1)
         self.assertEqual((idx_empty, steps_empty), (-1, 0))
+
+    def test_binary_search_with_trace(self):
+        data = [10, 20, 30, 40, 50, 60, 70]
+        idx, steps, trace = binary_search_with_trace(data, 60)
+        self.assertEqual(idx, 5)
+        self.assertEqual(steps, len(trace))
+        self.assertEqual(trace[-1]["status"], "found")
+        self.assertEqual(trace[-1]["mid_val"], 60)
+
+        miss_idx, miss_steps, miss_trace = binary_search_with_trace(data, 99)
+        self.assertEqual(miss_idx, -1)
+        self.assertEqual(miss_steps, len(miss_trace))
 
     def test_linear_search(self):
         # Pengujian linear_search

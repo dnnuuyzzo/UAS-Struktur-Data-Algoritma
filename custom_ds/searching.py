@@ -1,3 +1,68 @@
+def binary_search_with_trace(data, target, key=lambda x: x):
+    """
+    Mencari target dalam list terurut menggunakan Binary Search
+    sekaligus mencatat jejak tiap langkah (low, mid, high, nilai, keputusan).
+
+    Input:
+      data: list terurut
+      target: nilai yang dicari
+      key: fungsi lambda untuk mengambil nilai dari elemen list
+    Output:
+      tuple (index, steps, trace)
+    """
+    low = 0
+    high = len(data) - 1
+    steps = 0
+    trace = []
+
+    while low <= high:
+        steps += 1
+        mid = (low + high) // 2
+        mid_val = key(data[mid])
+
+        if mid_val == target:
+            decision = "Ditemukan"
+            status = "found"
+            trace.append({
+                "step": steps,
+                "low": low,
+                "mid": mid,
+                "high": high,
+                "mid_val": mid_val,
+                "decision": decision,
+                "status": status,
+            })
+            return mid, steps, trace
+        elif mid_val < target:
+            decision = f"mid < target → geser low = {mid + 1}"
+            status = "right"
+            trace.append({
+                "step": steps,
+                "low": low,
+                "mid": mid,
+                "high": high,
+                "mid_val": mid_val,
+                "decision": decision,
+                "status": status,
+            })
+            low = mid + 1
+        else:
+            decision = f"mid > target → geser high = {mid - 1}"
+            status = "left"
+            trace.append({
+                "step": steps,
+                "low": low,
+                "mid": mid,
+                "high": high,
+                "mid_val": mid_val,
+                "decision": decision,
+                "status": status,
+            })
+            high = mid - 1
+
+    return -1, steps, trace
+
+
 def binary_search_with_steps(data, target, key=lambda x: x):
     """
     Mencari target dalam list terurut menggunakan Binary Search

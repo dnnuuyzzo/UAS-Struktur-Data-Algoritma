@@ -642,6 +642,127 @@ main {
     line-height: 1.5;
 }
 
+/* ===== Binary Search / Faktur Enhancements ===== */
+.search-form-row {
+    display: flex;
+    gap: 15px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.search-form-row input[type="text"] {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    color: #333;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search-form-row input[type="text"]:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+}
+
+.quick-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #eee;
+}
+
+.preset-label {
+    font-size: 0.85rem;
+    color: #666;
+    font-weight: 600;
+}
+
+.preset-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid #dbe2ea;
+    background-color: #f8fafc;
+    color: #2c3e50;
+    text-decoration: none;
+    font-size: 0.8rem;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.preset-chip:hover,
+.preset-chip.active {
+    border-color: #3498db;
+    background-color: #eaf4fc;
+    color: #21618c;
+}
+
+.preset-chip code {
+    font-size: 0.78rem;
+    background: rgba(44, 62, 80, 0.08);
+    padding: 1px 5px;
+    border-radius: 4px;
+}
+
+.step-bars {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.step-bar-row {
+    display: grid;
+    grid-template-columns: 120px 1fr 125px;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.88rem;
+}
+
+.step-bar-label {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.step-bar-val {
+    text-align: right;
+    color: #555;
+    font-variant-numeric: tabular-nums;
+}
+
+.bar-fill-linear {
+    background: linear-gradient(90deg, #e67e22, #c0392b);
+}
+
+.decision-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.decision-found {
+    background-color: #d4efdf;
+    color: #1e8449;
+}
+
+.decision-left {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.decision-right {
+    background-color: #eaf4fc;
+    color: #21618c;
+}
+
 /* ===== Footer ===== */
 footer {
     background-color: #2c3e50;
