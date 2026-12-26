@@ -30,25 +30,44 @@
 <div class="invoice-result">
     <h3>Detail Produk: {{ product_data.StockCode }}</h3>
     <div class="invoice-meta">
-        <p><strong>Deskripsi:</strong> {{ product_data.Description }}</p>
-        <p><strong>Total Terjual:</strong> {{ product_data.TotalQuantity }} unit</p>
-        <p><strong>Total Pendapatan:</strong> £{{ "{:,.2f}".format(product_data.TotalRevenue) }}</p>
+        <p><strong>Deskripsi Utama:</strong> {{ product_data.Description }}</p>
+        <p><strong>Jumlah Faktur:</strong> {{ "{:,}".format(product_data.JumlahFaktur) }}</p>
+        <p><strong>Total Terjual:</strong> {{ "{:,}".format(product_data.TotalQty) }} unit</p>
+        <p><strong>Total Pendapatan:</strong> £{{ "{:,.2f}".format(product_data.TotalOmzet) }}</p>
     </div>
+
+    {% if product_data.DescriptionCount > 1 %}
+    <h4>Variasi Deskripsi ({{ product_data.DescriptionCount }})</h4>
+    <ul>
+        {% for desc in product_data.Descriptions %}
+        <li>{{ desc }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
 </div>
 {% endif %}
 
-{% if search_time_binary is not none and search_time_linear is not none %}
+{% if search_time_bst is not none and search_time_linear is not none %}
 <div class="performance-comparison">
-    <h4>Perbandingan Waktu Pencarian</h4>
+    <h4>Perbandingan Waktu &amp; Langkah Pencarian ({{ "{:,}".format(total_products) }} Produk | Tinggi BST: {{ tree_height }} | {{ "Balanced" if tree_balanced else "Tidak Seimbang" }})</h4>
     <div class="time-grid">
         <div class="time-card">
-            <h5>Binary Search / BST</h5>
-            <p class="time-value">{{ "{:.4f}".format(search_time_binary) }} ms</p>
+            <h5>Balanced BST — O(log n)</h5>
+            <p class="time-value">{{ "{:.4f}".format(search_time_bst) }} ms</p>
+            <p>{{ steps_bst }} langkah perbandingan</p>
         </div>
         <div class="time-card">
-            <h5>Linear Search</h5>
+            <h5>Linear Search — O(n)</h5>
             <p class="time-value">{{ "{:.4f}".format(search_time_linear) }} ms</p>
+            <p>{{ "{:,}".format(steps_linear) }} langkah perbandingan</p>
         </div>
+        {% if speedup is not none %}
+        <div class="time-card">
+            <h5>Rasio Kecepatan</h5>
+            <p class="time-value">{{ "{:.1f}".format(speedup) }}x</p>
+            <p>lebih cepat dibanding Linear Search</p>
+        </div>
+        {% endif %}
     </div>
 </div>
 {% endif %}
