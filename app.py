@@ -1,7 +1,12 @@
 from flask import Flask, render_template, request
 from data_loader import DataLoader
 from custom_ds.sorting import merge_sort
-from custom_ds.searching import binary_search, linear_search
+from custom_ds.searching import (
+    binary_search_with_steps,
+    binary_search_with_trace,
+    linear_search_with_steps,
+)
+import math
 import time
 
 app = Flask(__name__)
@@ -126,38 +131,86 @@ def index():
 
 @app.route("/faktur", methods=["GET", "POST"])
 def faktur():
-    """Halaman Cari Faktur: pencarian dengan Binary Search dan Linear Search."""
+    """Halaman Cari Faktur: pencarian dengan Binary Search dan perbandingan Linear Search."""
     invoice_data = None
     error_message = None
     search_time_binary = None
     search_time_linear = None
-    
+    steps_binary = None
+    steps_linear = None
+    speedup = None
+    search_trace = []
+    searched_inv = ""
+    found_index = None
+    total_qty_invoice = 0
+
+    total_invoices = len(sorted_invoices_list)
+    max_theory_steps = math.floor(math.log2(total_invoices)) + 1 if total_invoices > 0 else 0
+
+    # Siapkan contoh skenario cepat langsung dari data terurut
+    preset_examples = []
+    if total_invoices > 0:
+        preset_examples = [
+            {"label": "Elemen Pertama (Best LS)", "inv_no": sorted_invoices_list[0]["InvoiceNo"]},
+            {"label": "Elemen Tengah (Best BS)", "inv_no": sorted_invoices_list[(total_invoices - 1) // 2]["InvoiceNo"]},
+            {"label": "Kuartil 75%", "inv_no": sorted_invoices_list[(3 * total_invoices) // 4]["InvoiceNo"]},
+            {"label": "Elemen Terakhir (Worst LS)", "inv_no": sorted_invoices_list[-1]["InvoiceNo"]},
+            {"label": "Tidak Ada (Worst Both)", "inv_no": "999999"},
+        ]
+
+    inv_no_input = None
     if request.method == "POST":
-        inv_no = request.form.get("invoice_no", "").strip()
-        if not inv_no:
+        inv_no_input = request.form.get("invoice_no", "").strip()
+    elif "invoice_no" in request.args:
+        inv_no_input = request.args.get("invoice_no", "").strip()
+
+    if inv_no_input is not None:
+        searched_inv = inv_no_input
+        if not inv_no_input:
             error_message = "Nomor faktur tidak boleh kosong."
         else:
-            # Pengukuran waktu Binary Search
+            key_fn = lambda x: x["InvoiceNo"]
+
+            # Pengukuran waktu murni Binary Search (tanpa pencatatan trace)
             start_t = time.perf_counter()
-            idx = binary_search(sorted_invoices_list, inv_no, key=lambda x: x["InvoiceNo"])
+            idx, steps_binary = binary_search_with_steps(sorted_invoices_list, inv_no_input, key=key_fn)
             search_time_binary = (time.perf_counter() - start_t) * 1000
 
-            # Pengukuran waktu Linear Search (untuk perbandingan)
+            # Pengukuran waktu murni Linear Search (pembanding)
             start_t = time.perf_counter()
-            lin_idx = linear_search(sorted_invoices_list, inv_no, key=lambda x: x["InvoiceNo"])
+            _, steps_linear = linear_search_with_steps(sorted_invoices_list, inv_no_input, key=key_fn)
             search_time_linear = (time.perf_counter() - start_t) * 1000
 
+            # Jejak langkah Binary Search untuk visualisasi tabel trace
+            _, _, search_trace = binary_search_with_trace(sorted_invoices_list, inv_no_input, key=key_fn)
+
+            if search_time_binary and search_time_binary > 0:
+                speedup = search_time_linear / search_time_binary
+
             if idx != -1:
+                found_index = idx
                 invoice_data = sorted_invoices_list[idx]
+                total_qty_invoice = sum(int(item["Quantity"]) for item in invoice_data["Items"])
             else:
-                error_message = f"Faktur '{inv_no}' tidak ditemukan."
+                error_message = f"Faktur '{inv_no_input}' tidak ditemukan dalam {total_invoices:,} faktur."
 
     return render_template(
         "faktur.html",
         invoice_data=invoice_data,
         error_message=error_message,
         search_time_binary=search_time_binary,
-        search_time_linear=search_time_linear
+        search_time_linear=search_time_linear,
+        steps_binary=steps_binary,
+        steps_linear=steps_linear,
+        speedup=speedup,
+        search_trace=search_trace,
+        searched_inv=searched_inv,
+        found_index=found_index,
+        total_qty_invoice=total_qty_invoice,
+        total_invoices=total_invoices,
+        max_theory_steps=max_theory_steps,
+        total_omzet=loader.total_omzet,
+        preset_examples=preset_examples,
     )
 
 @app.route("/produk", methods=["GET", "POST"])
