@@ -1,186 +1,76 @@
 {% extends "base.html" %}
 
-{% block title %}Cari Faktur - Sistem Analisis Transaksi Online Retail{% endblock %}
+{% block title %}Invoices - Online Retail System{% endblock %}
 
 {% block content %}
-<div class="ranking-page">
-    <div class="page-header">
-        <h2>Pencarian Detail Faktur</h2>
-        <p>Dicari secara real-time menggunakan algoritma <strong>Binary Search</strong> pada daftar faktur terurut, dibandingkan dengan <strong>Linear Search</strong>.</p>
+<div class="page-container">
+    <div class="page-header page-header-center">
+        <h2>Find Invoice</h2>
     </div>
 
-    <!-- Ringkasan Statistik -->
-    <div class="stats-grid">
-        <div class="stat-card">
-            <h3>Total Faktur Unik</h3>
-            <p class="stat-value">{{ "{:,}".format(total_invoices) }}</p>
-        </div>
-        <div class="stat-card">
-            <h3>Batas Atas Binary Search</h3>
-            <p class="stat-value">{{ max_theory_steps }} langkah</p>
-        </div>
-        <div class="stat-card">
-            <h3>Total Omzet Bersih</h3>
-            <p class="stat-value">£{{ "{:,.2f}".format(total_omzet) }}</p>
-        </div>
-        <div class="stat-card stat-card-accent">
-            <h3>Kompleksitas Waktu</h3>
-            <p class="stat-value">O(log n)</p>
-        </div>
-    </div>
-
-    <!-- Panel Form Pencarian -->
-    <div class="filter-panel">
+    <div class="filter-panel search-panel-centered">
         <form method="POST" action="{{ url_for('faktur') }}" class="search-form-row">
-            <div class="filter-group" style="flex: 1;">
-                <label for="invoice_no">Nomor Faktur (InvoiceNo)</label>
+            <div class="filter-group search-input-group">
+                <label for="invoice_no">Invoice Number</label>
                 <input
                     type="text"
                     id="invoice_no"
                     name="invoice_no"
                     value="{{ searched_inv }}"
-                    placeholder="Contoh: 536365, 559815, atau 581587"
+                    placeholder="e.g. 536365"
                     required
                 >
             </div>
-            <div class="filter-actions">
-                <button type="submit" class="btn btn-filter">Cari Faktur</button>
-                <a href="{{ url_for('faktur') }}" class="btn-reset">Reset</a>
-            </div>
+            <button type="submit" class="btn">Search</button>
         </form>
-
-        {% if preset_examples %}
-        <div class="quick-presets">
-            <span class="preset-label">Skenario cepat:</span>
-            {% for p in preset_examples %}
-            <a
-                href="{{ url_for('faktur', invoice_no=p.inv_no) }}"
-                class="preset-chip {% if searched_inv == p.inv_no %}active{% endif %}"
-            >
-                {{ p.label }} <code>{{ p.inv_no }}</code>
-            </a>
-            {% endfor %}
-        </div>
-        {% endif %}
     </div>
 
     {% if error_message %}
-    <div class="alert alert-error">
-        <strong>Error:</strong> {{ error_message }}
+    <div class="alert alert-error search-alert-centered">
+        {{ error_message }}
     </div>
     {% endif %}
 
-    <!-- Perbandingan Performa Binary Search vs Linear Search -->
-    {% if search_time_binary is not none and search_time_linear is not none %}
-    <section class="ranking-card">
-        <div class="ranking-card-header">
-            <div>
-                <h3>
-                    Perbandingan Performa Pencarian
-                    <span class="badge-meta">{{ "{:,}".format(total_invoices) }} Faktur</span>
-                </h3>
-                <p class="ranking-subtitle">
-                    Target pencarian: <code>{{ searched_inv }}</code>
-                    {% if found_index is not none %}
-                    — ditemukan pada indeks ke-<strong>{{ "{:,}".format(found_index) }}</strong>
-                    {% else %}
-                    — tidak ditemukan
-                    {% endif %}
-                </p>
-            </div>
-            {% if speedup is not none %}
-            <div class="algo-pill">
-                Rasio Kecepatan: <strong>{{ "{:.1f}".format(speedup) }}x lebih cepat</strong>
-            </div>
-            {% endif %}
-        </div>
-
-        <div class="time-grid">
-            <div class="time-card">
-                <h5>Binary Search — O(log n)</h5>
-                <p class="time-value">{{ "{:.4f}".format(search_time_binary) }} ms</p>
-                <p class="ranking-subtitle"><strong>{{ steps_binary }}</strong> langkah perbandingan</p>
-            </div>
-            <div class="time-card">
-                <h5>Linear Search — O(n)</h5>
-                <p class="time-value">{{ "{:.4f}".format(search_time_linear) }} ms</p>
-                <p class="ranking-subtitle"><strong>{{ "{:,}".format(steps_linear) }}</strong> langkah perbandingan</p>
-            </div>
-            <div class="time-card">
-                <h5>Efisiensi Langkah</h5>
-                {% set saved = steps_linear - steps_binary %}
-                <p class="time-value">
-                    {% if steps_linear > 0 and saved >= 0 %}
-                    {{ "{:.2f}".format((saved / steps_linear) * 100) }}%
-                    {% else %}
-                    —
-                    {% endif %}
-                </p>
-                <p class="ranking-subtitle">
-                    {% if saved >= 0 %}
-                    hemat {{ "{:,}".format(saved) }} perbandingan
-                    {% else %}
-                    Linear lebih dulu ketemu di awal array
-                    {% endif %}
-                </p>
-            </div>
-        </div>
-
-        {% set max_step_bar = steps_linear if steps_linear >= steps_binary else steps_binary %}
-        <div class="step-bars">
-            <div class="step-bar-row">
-                <span class="step-bar-label">Binary Search</span>
-                <div class="bar-track">
-                    <div class="bar-fill" style="width: {{ ((steps_binary / max_step_bar) * 100) if max_step_bar > 0 else 0 }}%; min-width: 6px;"></div>
-                </div>
-                <span class="step-bar-val">{{ steps_binary }} langkah</span>
-            </div>
-            <div class="step-bar-row">
-                <span class="step-bar-label">Linear Search</span>
-                <div class="bar-track">
-                    <div class="bar-fill bar-fill-linear" style="width: {{ ((steps_linear / max_step_bar) * 100) if max_step_bar > 0 else 0 }}%; min-width: 6px;"></div>
-                </div>
-                <span class="step-bar-val">{{ "{:,}".format(steps_linear) }} langkah</span>
-            </div>
-        </div>
-    </section>
-    {% endif %}
-
-    <!-- Detail Faktur -->
     {% if invoice_data %}
-    <section class="ranking-card">
-        <div class="ranking-card-header">
-            <div>
-                <h3>
-                    Detail Faktur: {{ invoice_data.InvoiceNo }}
-                    <span class="badge-meta">{{ invoice_data.Items|length }} item</span>
-                </h3>
-                <p class="ranking-subtitle">
-                    Tanggal: <strong>{{ invoice_data.InvoiceDate.strftime('%d %B %Y %H:%M') }}</strong>
-                    &bull; Negara: <strong>{{ invoice_data.Country }}</strong>
-                </p>
-            </div>
-            <div class="algo-pill">
-                Total Faktur: <strong>£{{ "{:,.2f}".format(invoice_data.TotalInvoice) }}</strong>
+    <section class="data-card">
+        <div class="card-header">
+            <h3>
+                Invoice {{ invoice_data.InvoiceNo }}
+                <span class="badge-meta">{{ invoice_data.Items|length }} items</span>
+            </h3>
+            <div class="total-pill">
+                Total: <strong>£{{ "{:,.2f}".format(invoice_data.TotalInvoice) }}</strong>
             </div>
         </div>
 
-        <div class="invoice-meta">
-            <p><strong>Nomor Faktur:</strong> <code>{{ invoice_data.InvoiceNo }}</code></p>
-            <p><strong>Pelanggan:</strong> {{ invoice_data.CustomerID }}</p>
-            <p><strong>Negara:</strong> {{ invoice_data.Country }}</p>
-            <p><strong>Total Unit:</strong> {{ "{:,}".format(total_qty_invoice) }} pcs</p>
+        <div class="detail-meta">
+            <div class="meta-item">
+                <span class="meta-label">Date</span>
+                <span class="meta-value">{{ invoice_data.InvoiceDate.strftime('%d %b %Y %H:%M') }}</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Customer</span>
+                <span class="meta-value">{{ invoice_data.CustomerID }}</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Country</span>
+                <span class="meta-value">{{ invoice_data.Country }}</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Total Units</span>
+                <span class="meta-value">{{ "{:,}".format(total_qty_invoice) }} pcs</span>
+            </div>
         </div>
 
         <div class="table-responsive">
-            <table class="ranking-table">
+            <table class="data-table">
                 <thead>
                     <tr>
                         <th class="col-rank">#</th>
-                        <th class="text-left">Kode Produk</th>
-                        <th class="text-left">Deskripsi</th>
-                        <th class="text-right">Jumlah</th>
-                        <th class="text-right">Harga Satuan</th>
+                        <th class="text-left">Stock Code</th>
+                        <th class="text-left">Description</th>
+                        <th class="text-right">Qty</th>
+                        <th class="text-right">Unit Price</th>
                         <th class="text-right">Total</th>
                     </tr>
                 </thead>
@@ -200,64 +90,5 @@
         </div>
     </section>
     {% endif %}
-
-    <!-- Jejak Langkah Binary Search -->
-    {% if search_trace %}
-    <section class="ranking-card">
-        <div class="ranking-card-header">
-            <div>
-                <h3>
-                    Jejak Langkah Binary Search
-                    <span class="badge-meta">{{ search_trace|length }} iterasi</span>
-                </h3>
-                <p class="ranking-subtitle">
-                    Memperlihatkan bagaimana rentang pencarian (<code>low</code> .. <code>high</code>) dibagi dua pada setiap langkah.
-                </p>
-            </div>
-            <div class="algo-pill">
-                Batas Teori: <strong>≤ {{ max_theory_steps }} langkah</strong>
-            </div>
-        </div>
-
-        <div class="table-responsive">
-            <table class="ranking-table">
-                <thead>
-                    <tr>
-                        <th class="col-rank">Step</th>
-                        <th class="text-right">low</th>
-                        <th class="text-right">mid</th>
-                        <th class="text-right">high</th>
-                        <th class="text-left">Nilai pada mid</th>
-                        <th class="text-left">Keputusan</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for row in search_trace %}
-                    <tr>
-                        <td class="col-rank"><span class="rank-badge {% if row.status == 'found' %}rank-1{% endif %}">{{ row.step }}</span></td>
-                        <td class="text-right">{{ "{:,}".format(row.low) }}</td>
-                        <td class="text-right col-active">{{ "{:,}".format(row.mid) }}</td>
-                        <td class="text-right">{{ "{:,}".format(row.high) }}</td>
-                        <td class="text-left"><code>{{ row.mid_val }}</code></td>
-                        <td class="text-left">
-                            <span class="decision-pill decision-{{ row.status }}">{{ row.decision }}</span>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </section>
-    {% endif %}
-
-    <!-- Catatan Algoritma -->
-    <div class="alert alert-info algo-info-box">
-        <strong>Catatan Algoritma:</strong>
-        <p>
-            Daftar <strong>{{ "{:,}".format(total_invoices) }}</strong> nomor faktur unik diurutkan terlebih dahulu menggunakan <strong>Merge Sort</strong> saat server menyala.
-            Dengan begitu, setiap pencarian faktur dengan <strong>Binary Search</strong> selalu berjalan dalam kompleksitas <code>O(log n)</code>
-            dengan maksimal <strong>{{ max_theory_steps }} langkah</strong> (<code>⌊log₂({{ "{:,}".format(total_invoices) }})⌋ + 1</code>), dibandingkan <strong>Linear Search</strong> <code>O(n)</code>.
-        </p>
-    </div>
 </div>
 {% endblock %}

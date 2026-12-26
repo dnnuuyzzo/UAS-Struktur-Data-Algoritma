@@ -1,74 +1,73 @@
 {% extends "base.html" %}
 
-{% block title %}Cari Produk - Sistem Analisis Transaksi Online Retail{% endblock %}
+{% block title %}Products - Online Retail System{% endblock %}
 
 {% block content %}
-<div class="center-page-content">
-    <div class="page-header">
-        <h2>Cari Detail Produk</h2>
-        <p>Masukkan kode produk untuk melihat detail informasi.</p>
+<div class="page-container">
+    <div class="page-header page-header-center">
+        <h2>Find Product</h2>
     </div>
 
-    <div class="form-container">
-        <form method="POST" action="{{ url_for('produk') }}">
-            <div class="form-group">
-                <label for="stock_code">Kode Produk:</label>
-                <input type="text" id="stock_code" name="stock_code" placeholder="Contoh: 85123A" required>
+    <div class="filter-panel search-panel-centered">
+        <form method="POST" action="{{ url_for('produk') }}" class="search-form-row">
+            <div class="filter-group search-input-group">
+                <label for="stock_code">Stock Code</label>
+                <input
+                    type="text"
+                    id="stock_code"
+                    name="stock_code"
+                    value="{{ searched_code }}"
+                    placeholder="e.g. 85123A"
+                    required
+                >
             </div>
-            <button type="submit" class="btn">Cari Produk</button>
+            <button type="submit" class="btn">Search</button>
         </form>
     </div>
-</div>
 
-{% if error_message %}
-<div class="alert alert-error">
-    <strong>Error:</strong> {{ error_message }}
-</div>
-{% endif %}
-
-{% if product_data %}
-<div class="invoice-result">
-    <h3>Detail Produk: {{ product_data.StockCode }}</h3>
-    <div class="invoice-meta">
-        <p><strong>Deskripsi Utama:</strong> {{ product_data.Description }}</p>
-        <p><strong>Jumlah Faktur:</strong> {{ "{:,}".format(product_data.JumlahFaktur) }}</p>
-        <p><strong>Total Terjual:</strong> {{ "{:,}".format(product_data.TotalQty) }} unit</p>
-        <p><strong>Total Pendapatan:</strong> £{{ "{:,.2f}".format(product_data.TotalOmzet) }}</p>
+    {% if error_message %}
+    <div class="alert alert-error search-alert-centered">
+        {{ error_message }}
     </div>
-
-    {% if product_data.DescriptionCount > 1 %}
-    <h4>Variasi Deskripsi ({{ product_data.DescriptionCount }})</h4>
-    <ul>
-        {% for desc in product_data.Descriptions %}
-        <li>{{ desc }}</li>
-        {% endfor %}
-    </ul>
     {% endif %}
-</div>
-{% endif %}
 
-{% if search_time_bst is not none and search_time_linear is not none %}
-<div class="performance-comparison">
-    <h4>Perbandingan Waktu &amp; Langkah Pencarian ({{ "{:,}".format(total_products) }} Produk | Tinggi BST: {{ tree_height }} | {{ "Balanced" if tree_balanced else "Tidak Seimbang" }})</h4>
-    <div class="time-grid">
-        <div class="time-card">
-            <h5>Balanced BST — O(log n)</h5>
-            <p class="time-value">{{ "{:.4f}".format(search_time_bst) }} ms</p>
-            <p>{{ steps_bst }} langkah perbandingan</p>
+    {% if product_data %}
+    <section class="data-card">
+        <div class="card-header">
+            <h3>
+                Product <code>{{ product_data.StockCode }}</code>
+            </h3>
+            <div class="total-pill">
+                Total Revenue: <strong>£{{ "{:,.2f}".format(product_data.TotalOmzet) }}</strong>
+            </div>
         </div>
-        <div class="time-card">
-            <h5>Linear Search — O(n)</h5>
-            <p class="time-value">{{ "{:.4f}".format(search_time_linear) }} ms</p>
-            <p>{{ "{:,}".format(steps_linear) }} langkah perbandingan</p>
+
+        <div class="detail-meta">
+            <div class="meta-item meta-item-wide">
+                <span class="meta-label">Primary Description</span>
+                <span class="meta-value">{{ product_data.Description }}</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Invoices</span>
+                <span class="meta-value">{{ "{:,}".format(product_data.JumlahFaktur) }}</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Units Sold</span>
+                <span class="meta-value">{{ "{:,}".format(product_data.TotalQty) }} units</span>
+            </div>
         </div>
-        {% if speedup is not none %}
-        <div class="time-card">
-            <h5>Rasio Kecepatan</h5>
-            <p class="time-value">{{ "{:.1f}".format(speedup) }}x</p>
-            <p>lebih cepat dibanding Linear Search</p>
+
+        {% if product_data.DescriptionCount > 1 %}
+        <div class="variation-section">
+            <h4>Description Variations ({{ product_data.DescriptionCount }})</h4>
+            <ul class="variation-list">
+                {% for desc in product_data.Descriptions %}
+                <li>{{ desc }}</li>
+                {% endfor %}
+            </ul>
         </div>
         {% endif %}
-    </div>
+    </section>
+    {% endif %}
 </div>
-{% endif %}
 {% endblock %}

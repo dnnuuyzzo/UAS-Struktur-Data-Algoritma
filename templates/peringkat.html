@@ -1,127 +1,94 @@
 {% extends "base.html" %}
 
-{% block title %}Peringkat Produk & Negara - Sistem Analisis Transaksi Online Retail{% endblock %}
+{% block title %}Rankings - Online Retail System{% endblock %}
 
 {% block content %}
-<div class="ranking-page">
-    <div class="page-header">
-        <h2>Peringkat Produk &amp; Negara</h2>
-        <p>Diurutkan secara real-time menggunakan algoritma <strong>Merge Sort</strong> rekursif tanpa fungsi pengurutan bawaan Python/pandas.</p>
+<div class="page-container">
+    <div class="page-header page-header-center">
+        <h2>Rankings</h2>
     </div>
 
-    <!-- Ringkasan Statistik -->
-    <div class="stats-grid">
-        <div class="stat-card">
-            <h3>Total Produk Unik</h3>
-            <p class="stat-value">{{ "{:,}".format(total_products) }}</p>
-        </div>
-        <div class="stat-card">
-            <h3>Total Negara</h3>
-            <p class="stat-value">{{ "{:,}".format(total_countries) }}</p>
-        </div>
-        <div class="stat-card">
-            <h3>Total Omzet Bersih</h3>
-            <p class="stat-value">£{{ "{:,.2f}".format(total_omzet) }}</p>
-        </div>
-        <div class="stat-card stat-card-accent">
-            <h3>Waktu Merge Sort</h3>
-            <p class="stat-value">{{ "{:.3f}".format(total_sort_time) }} ms</p>
-        </div>
-    </div>
-
-    <!-- Filter & Pengaturan Pengurutan -->
-    <div class="filter-panel">
+    <div class="filter-panel filter-panel-centered">
         <form method="GET" action="{{ url_for('peringkat') }}" class="filter-form">
             <div class="filter-group">
-                <label for="kategori">Tampilkan Kategori</label>
+                <label for="kategori">Category</label>
                 <select id="kategori" name="kategori">
-                    <option value="semua" {% if kategori == 'semua' %}selected{% endif %}>Semua (Produk &amp; Negara)</option>
-                    <option value="produk" {% if kategori == 'produk' %}selected{% endif %}>Produk Saja</option>
-                    <option value="negara" {% if kategori == 'negara' %}selected{% endif %}>Negara Saja</option>
+                    <option value="semua" {% if kategori == 'semua' %}selected{% endif %}>All</option>
+                    <option value="produk" {% if kategori == 'produk' %}selected{% endif %}>Products</option>
+                    <option value="negara" {% if kategori == 'negara' %}selected{% endif %}>Countries</option>
                 </select>
             </div>
 
             <div class="filter-group">
-                <label for="sort_by">Urutkan Berdasarkan</label>
+                <label for="sort_by">Sort By</label>
                 <select id="sort_by" name="sort_by">
-                    <option value="omzet" {% if sort_by == 'omzet' %}selected{% endif %}>Total Omzet (£)</option>
-                    <option value="qty" {% if sort_by == 'qty' %}selected{% endif %}>Total Kuantitas (Unit)</option>
-                    <option value="faktur" {% if sort_by == 'faktur' %}selected{% endif %}>Jumlah Faktur</option>
+                    <option value="omzet" {% if sort_by == 'omzet' %}selected{% endif %}>Revenue</option>
+                    <option value="qty" {% if sort_by == 'qty' %}selected{% endif %}>Quantity</option>
+                    <option value="faktur" {% if sort_by == 'faktur' %}selected{% endif %}>Invoices</option>
                 </select>
             </div>
 
             <div class="filter-group">
-                <label for="order">Urutan</label>
+                <label for="order">Order</label>
                 <select id="order" name="order">
-                    <option value="desc" {% if order == 'desc' %}selected{% endif %}>Tertinggi → Terendah</option>
-                    <option value="asc" {% if order == 'asc' %}selected{% endif %}>Terendah → Tertinggi</option>
+                    <option value="desc" {% if order == 'desc' %}selected{% endif %}>Highest</option>
+                    <option value="asc" {% if order == 'asc' %}selected{% endif %}>Lowest</option>
                 </select>
             </div>
 
             <div class="filter-group">
-                <label for="limit">Jumlah Baris</label>
+                <label for="limit">Limit</label>
                 <select id="limit" name="limit">
                     <option value="5" {% if limit == '5' %}selected{% endif %}>Top 5</option>
                     <option value="10" {% if limit == '10' %}selected{% endif %}>Top 10</option>
                     <option value="25" {% if limit == '25' %}selected{% endif %}>Top 25</option>
                     <option value="50" {% if limit == '50' %}selected{% endif %}>Top 50</option>
-                    <option value="all" {% if limit == 'all' %}selected{% endif %}>Semua Data</option>
+                    <option value="all" {% if limit == 'all' %}selected{% endif %}>All</option>
                 </select>
             </div>
 
             <div class="filter-actions">
-                <button type="submit" class="btn btn-filter">Terapkan</button>
+                <button type="submit" class="btn">Apply</button>
                 <a href="{{ url_for('peringkat') }}" class="btn-reset">Reset</a>
             </div>
         </form>
     </div>
 
-    <!-- Tabel Peringkat Produk -->
     {% if kategori in ['semua', 'produk'] %}
-    <section class="ranking-card">
-        <div class="ranking-card-header">
-            <div>
-                <h3>
-                    Peringkat Produk
-                    <span class="badge-meta">
-                        {% if limit == 'all' %}Semua {{ "{:,}".format(total_products) }} Produk{% else %}Top {{ top_products|length }}{% endif %}
-                    </span>
-                </h3>
-                <p class="ranking-subtitle">
-                    Diurutkan berdasarkan <strong>{{ sort_label }}</strong>
-                    ({{ "Descending / reverse=True" if order == 'desc' else "Ascending / reverse=False" }})
-                </p>
-            </div>
-            {% if sort_time_produk is not none %}
-            <div class="algo-pill">
-                Merge Sort ({{ "{:,}".format(total_products) }} item): <strong>{{ "{:.3f}".format(sort_time_produk) }} ms</strong>
-            </div>
-            {% endif %}
+    <section class="data-card">
+        <div class="card-header">
+            <h3>
+                Top Products
+                <span class="badge-meta">
+                    {% if limit == 'all' %}{{ "{:,}".format(total_products) }} Products{% else %}Top {{ top_products|length }}{% endif %}
+                </span>
+            </h3>
+            <span class="sort-badge">{{ sort_label }}</span>
         </div>
 
         <div class="table-responsive">
-            <table class="ranking-table">
+            <table class="data-table">
                 <thead>
                     <tr>
                         <th class="col-rank">#</th>
-                        <th class="text-left">Kode Produk</th>
-                        <th class="text-left">Deskripsi Produk</th>
+                        <th class="text-left">Stock Code</th>
+                        <th class="text-left">Description</th>
                         <th class="text-right">
                             <a href="{{ url_for('peringkat', kategori=kategori, sort_by='faktur', order=('asc' if sort_by == 'faktur' and order == 'desc' else 'desc'), limit=limit) }}" class="sort-link {% if sort_by == 'faktur' %}active{% endif %}">
-                                Faktur {% if sort_by == 'faktur' %}{{ "▼" if order == 'desc' else "▲" }}{% endif %}
+                                Invoices {% if sort_by == 'faktur' %}{{ "▼" if order == 'desc' else "▲" }}{% endif %}
                             </a>
                         </th>
                         <th class="text-right">
                             <a href="{{ url_for('peringkat', kategori=kategori, sort_by='qty', order=('asc' if sort_by == 'qty' and order == 'desc' else 'desc'), limit=limit) }}" class="sort-link {% if sort_by == 'qty' %}active{% endif %}">
-                                Kuantitas {% if sort_by == 'qty' %}{{ "▼" if order == 'desc' else "▲" }}{% endif %}
+                                Quantity {% if sort_by == 'qty' %}{{ "▼" if order == 'desc' else "▲" }}{% endif %}
                             </a>
                         </th>
                         <th class="text-right">
                             <a href="{{ url_for('peringkat', kategori=kategori, sort_by='omzet', order=('asc' if sort_by == 'omzet' and order == 'desc' else 'desc'), limit=limit) }}" class="sort-link {% if sort_by == 'omzet' %}active{% endif %}">
-                                Total Omzet {% if sort_by == 'omzet' %}{{ "▼" if order == 'desc' else "▲" }}{% endif %}
+                                Revenue {% if sort_by == 'omzet' %}{{ "▼" if order == 'desc' else "▲" }}{% endif %}
                             </a>
                         </th>
-                        <th class="col-bar">Skala</th>
+                        <th class="col-bar">Scale</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -138,7 +105,7 @@
                         <td class="text-left">
                             {{ item.Description }}
                             {% if item.DescriptionCount > 1 %}
-                            <span class="desc-note" title="Produk ini memiliki {{ item.DescriptionCount }} variasi deskripsi di dataset">(+{{ item.DescriptionCount - 1 }} variasi)</span>
+                            <span class="desc-note">(+{{ item.DescriptionCount - 1 }} variants)</span>
                             {% endif %}
                         </td>
                         <td class="text-right {% if sort_by == 'faktur' %}col-active{% endif %}">{{ "{:,}".format(item.JumlahFaktur) }}</td>
@@ -152,7 +119,7 @@
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="7" class="text-center empty-row">Tidak ada data produk untuk ditampilkan.</td>
+                        <td colspan="7" class="text-center empty-row">No products found.</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -161,52 +128,41 @@
     </section>
     {% endif %}
 
-    <!-- Tabel Peringkat Negara -->
     {% if kategori in ['semua', 'negara'] %}
-    <section class="ranking-card">
-        <div class="ranking-card-header">
-            <div>
-                <h3>
-                    Peringkat Negara
-                    <span class="badge-meta">
-                        {% if limit == 'all' %}Semua {{ "{:,}".format(total_countries) }} Negara{% else %}Top {{ top_countries|length }}{% endif %}
-                    </span>
-                </h3>
-                <p class="ranking-subtitle">
-                    Diurutkan berdasarkan <strong>{{ sort_label }}</strong>
-                    ({{ "Descending / reverse=True" if order == 'desc' else "Ascending / reverse=False" }})
-                </p>
-            </div>
-            {% if sort_time_negara is not none %}
-            <div class="algo-pill">
-                Merge Sort ({{ "{:,}".format(total_countries) }} item): <strong>{{ "{:.3f}".format(sort_time_negara) }} ms</strong>
-            </div>
-            {% endif %}
+    <section class="data-card">
+        <div class="card-header">
+            <h3>
+                Top Countries
+                <span class="badge-meta">
+                    {% if limit == 'all' %}{{ "{:,}".format(total_countries) }} Countries{% else %}Top {{ top_countries|length }}{% endif %}
+                </span>
+            </h3>
+            <span class="sort-badge">{{ sort_label }}</span>
         </div>
 
         <div class="table-responsive">
-            <table class="ranking-table">
+            <table class="data-table">
                 <thead>
                     <tr>
                         <th class="col-rank">#</th>
-                        <th class="text-left">Negara</th>
+                        <th class="text-left">Country</th>
                         <th class="text-right">
                             <a href="{{ url_for('peringkat', kategori=kategori, sort_by='faktur', order=('asc' if sort_by == 'faktur' and order == 'desc' else 'desc'), limit=limit) }}" class="sort-link {% if sort_by == 'faktur' %}active{% endif %}">
-                                Faktur {% if sort_by == 'faktur' %}{{ "▼" if order == 'desc' else "▲" }}{% endif %}
+                                Invoices {% if sort_by == 'faktur' %}{{ "▼" if order == 'desc' else "▲" }}{% endif %}
                             </a>
                         </th>
                         <th class="text-right">
                             <a href="{{ url_for('peringkat', kategori=kategori, sort_by='qty', order=('asc' if sort_by == 'qty' and order == 'desc' else 'desc'), limit=limit) }}" class="sort-link {% if sort_by == 'qty' %}active{% endif %}">
-                                Kuantitas {% if sort_by == 'qty' %}{{ "▼" if order == 'desc' else "▲" }}{% endif %}
+                                Quantity {% if sort_by == 'qty' %}{{ "▼" if order == 'desc' else "▲" }}{% endif %}
                             </a>
                         </th>
                         <th class="text-right">
                             <a href="{{ url_for('peringkat', kategori=kategori, sort_by='omzet', order=('asc' if sort_by == 'omzet' and order == 'desc' else 'desc'), limit=limit) }}" class="sort-link {% if sort_by == 'omzet' %}active{% endif %}">
-                                Total Omzet {% if sort_by == 'omzet' %}{{ "▼" if order == 'desc' else "▲" }}{% endif %}
+                                Revenue {% if sort_by == 'omzet' %}{{ "▼" if order == 'desc' else "▲" }}{% endif %}
                             </a>
                         </th>
-                        <th class="text-right">Kontribusi</th>
-                        <th class="col-bar">Skala</th>
+                        <th class="text-right">Share</th>
+                        <th class="col-bar">Scale</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -232,7 +188,7 @@
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="7" class="text-center empty-row">Tidak ada data negara untuk ditampilkan.</td>
+                        <td colspan="7" class="text-center empty-row">No countries found.</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -240,16 +196,5 @@
         </div>
     </section>
     {% endif %}
-
-    <!-- Info Algoritma -->
-    <div class="alert alert-info algo-info-box">
-        <strong>Tentang Algoritma: Merge Sort (Divide and Conquer)</strong>
-        <p>
-            Seluruh peringkat di halaman ini diagregasi menggunakan <code>dict</code> standar Python dari data faktur bersih,
-            lalu diurutkan dengan fungsi <code>merge_sort(data, key=..., reverse=...)</code> pada modul
-            <code>custom_ds/sorting.py</code> dengan kompleksitas waktu stabil <strong>O(n log n)</strong>
-            dan tanpa memakai <code>.sort()</code>, <code>sorted()</code>, maupun <code>pandas.sort_values()</code>.
-        </p>
-    </div>
 </div>
 {% endblock %}

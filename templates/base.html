@@ -1,21 +1,20 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Sistem Analisis Transaksi Online Retail{% endblock %}</title>
+    <title>{% block title %}Online Retail System{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
     <header>
         <div class="container nav-container">
-            <h1 class="logo"></h1>
-            <nav>
+            <nav aria-label="Main navigation">
                 <ul>
-                    <li><a href="{{ url_for('index') }}">Beranda</a></li>
-                    <li><a href="{{ url_for('faktur') }}">Cari Faktur</a></li>
-                    <li><a href="{{ url_for('produk') }}">Cari Produk</a></li>
-                    <li><a href="{{ url_for('peringkat') }}">Peringkat</a></li>
+                    <li><a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Home</a></li>
+                    <li><a href="{{ url_for('faktur') }}" class="{% if request.endpoint == 'faktur' %}active{% endif %}">Invoices</a></li>
+                    <li><a href="{{ url_for('produk') }}" class="{% if request.endpoint == 'produk' %}active{% endif %}">Products</a></li>
+                    <li><a href="{{ url_for('peringkat') }}" class="{% if request.endpoint == 'peringkat' %}active{% endif %}">Rankings</a></li>
                 </ul>
             </nav>
         </div>
@@ -27,7 +26,7 @@
 
     <footer>
         <div class="container">
-            <p>&copy; 2026 Proyek UAS Struktur Data dan Algoritma</p>
+            <p>&copy; 2026 Data Structures &amp; Algorithms Project</p>
         </div>
     </footer>
 </body>

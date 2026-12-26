@@ -1,43 +1,43 @@
-"""
-Benchmark mendalam: Balanced ProductBST vs Linear Search
-pada daftar produk unik dari dataset online_retail.csv.
-"""
+"""Benchmark performa Balanced ProductBST vs Linear Search pada daftar produk unik."""
 
 import math
 import random
 import statistics
+import sys
 import time
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
 from custom_ds.tree import ProductBST
 from data_loader import DataLoader
 
 
 def linear_search_product_with_steps(data, target_code):
-    """Mencari StockCode secara linear sekaligus menghitung langkah."""
-    steps = 0
-    for item in data:
-        steps += 1
+    """Mencari StockCode secara linear sekaligus menghitung jumlah langkah."""
+    for i, item in enumerate(data):
         if item["StockCode"] == target_code:
-            return item, steps
-    return None, steps
+            return item, i + 1
+    return None, len(data)
 
 
 def measure_avg_ms(func, repeats=500):
-    """Mengukur rata-rata waktu eksekusi fungsi tanpa argumen dalam milidetik."""
+    """Mengukur rata-rata waktu eksekusi fungsi dalam milidetik."""
     start = time.perf_counter()
     for _ in range(repeats):
         func()
     return ((time.perf_counter() - start) * 1000) / repeats
 
 
-def run_benchmark(csv_path="online_retail.csv", repeats=500, sample_size=200, seed=42):
+def run_benchmark(csv_path=ROOT_DIR / "online_retail.csv", repeats=500, sample_size=200, seed=42):
+    """Menjalankan pengujian skenario dan rata-rata sampel acak."""
     print("Memuat dataset transaksi...")
     loader = DataLoader(csv_path)
 
-    # Bangun Balanced ProductBST dari seluruh faktur bersih
     bst = ProductBST.from_invoices(loader.invoices)
-    inorder_nodes = bst.inorder()
-    products_list = [node.to_dict() for node in inorder_nodes]
+    products_list = [node.to_dict() for node in bst.inorder()]
 
     n = len(products_list)
     height = bst.height()
@@ -49,9 +49,7 @@ def run_benchmark(csv_path="online_retail.csv", repeats=500, sample_size=200, se
     print(f"Batas atas teori O(log2 n): {max_theory_steps} langkah")
     print(f"Pengulangan per skenario  : {repeats}x\n")
 
-    mid_idx = (n - 1) // 2
     root_code = bst.root.stock_code if bst.root else ""
-
     scenarios = [
         ("Elemen Pertama (Best Linear)", products_list[0]["StockCode"]),
         ("Akar BST (Best BST)", root_code),
@@ -73,7 +71,7 @@ def run_benchmark(csv_path="online_retail.csv", repeats=500, sample_size=200, se
         bst_node, bst_steps = bst.search_with_steps(target)
         ls_item, ls_steps = linear_search_product_with_steps(products_list, target)
         assert (bst_node is not None) == (ls_item is not None), (
-            f"Ketidaksesuaian hasil untuk target {target}!"
+            f"Ketidaksesuaian hasil untuk target {target}"
         )
 
         bst_ms = measure_avg_ms(lambda t=target: bst.search(t), repeats=repeats)
@@ -89,12 +87,9 @@ def run_benchmark(csv_path="online_retail.csv", repeats=500, sample_size=200, se
             f"{bst_steps:>7} | {ls_steps:>7,}"
         )
 
-    # Uji rata-rata pada sampel acak
     rng = random.Random(seed)
     sample_targets = [item["StockCode"] for item in rng.sample(products_list, sample_size)]
-
-    bst_times, ls_times = [], []
-    bst_steps_list, ls_steps_list = [], []
+    bst_times, ls_times, bst_steps_list, ls_steps_list = [], [], [], []
 
     for target in sample_targets:
         bst_node, bst_steps = bst.search_with_steps(target)

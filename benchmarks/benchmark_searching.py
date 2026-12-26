@@ -1,14 +1,15 @@
-"""
-Benchmark mendalam: Binary Search vs Linear Search
-pada daftar faktur unik terurut dari dataset online_retail.csv.
-
-Dikerjakan oleh: Muhammad Haikal Fabian (Bagian Binary Search)
-"""
+"""Benchmark performa Binary Search vs Linear Search pada daftar faktur terurut."""
 
 import math
 import random
 import statistics
+import sys
 import time
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
 from custom_ds.searching import (
     binary_search,
@@ -21,15 +22,15 @@ from data_loader import DataLoader
 
 
 def measure_avg_ms(func, data, target, key, repeats=500):
-    """Mengukur rata-rata waktu eksekusi dalam milidetik."""
+    """Mengukur rata-rata waktu eksekusi pencarian dalam milidetik."""
     start = time.perf_counter()
     for _ in range(repeats):
         func(data, target, key=key)
-    elapsed_ms = (time.perf_counter() - start) * 1000
-    return elapsed_ms / repeats
+    return ((time.perf_counter() - start) * 1000) / repeats
 
 
-def run_benchmark(csv_path="online_retail.csv", repeats=500, sample_size=200, seed=42):
+def run_benchmark(csv_path=ROOT_DIR / "online_retail.csv", repeats=500, sample_size=200, seed=42):
+    """Menjalankan pengujian skenario dan rata-rata sampel acak."""
     print("Memuat dataset transaksi...")
     loader = DataLoader(csv_path)
 
@@ -64,7 +65,7 @@ def run_benchmark(csv_path="online_retail.csv", repeats=500, sample_size=200, se
     for label, target in scenarios:
         bs_idx, bs_steps = binary_search_with_steps(sorted_invoices, target, key=key_fn)
         ls_idx, ls_steps = linear_search_with_steps(sorted_invoices, target, key=key_fn)
-        assert bs_idx == ls_idx, f"Ketidaksesuaian hasil untuk target {target}!"
+        assert bs_idx == ls_idx, f"Ketidaksesuaian hasil untuk target {target}"
 
         bs_ms = measure_avg_ms(binary_search, sorted_invoices, target, key_fn, repeats=repeats)
         ls_ms = measure_avg_ms(linear_search, sorted_invoices, target, key_fn, repeats=repeats)
@@ -76,14 +77,9 @@ def run_benchmark(csv_path="online_retail.csv", repeats=500, sample_size=200, se
             f"{bs_steps:>8} | {ls_steps:>8,}"
         )
 
-    # Uji rata-rata pada sampel acak
     rng = random.Random(seed)
     sample_targets = [inv["InvoiceNo"] for inv in rng.sample(sorted_invoices, sample_size)]
-
-    bs_times = []
-    ls_times = []
-    bs_steps_list = []
-    ls_steps_list = []
+    bs_times, ls_times, bs_steps_list, ls_steps_list = [], [], [], []
 
     for target in sample_targets:
         bs_idx, bs_steps = binary_search_with_steps(sorted_invoices, target, key=key_fn)
@@ -92,22 +88,23 @@ def run_benchmark(csv_path="online_retail.csv", repeats=500, sample_size=200, se
 
         bs_steps_list.append(bs_steps)
         ls_steps_list.append(ls_steps)
-
         bs_times.append(measure_avg_ms(binary_search, sorted_invoices, target, key_fn, repeats=50))
         ls_times.append(measure_avg_ms(linear_search, sorted_invoices, target, key_fn, repeats=50))
 
     avg_bs_ms = statistics.mean(bs_times)
     avg_ls_ms = statistics.mean(ls_times)
-    avg_bs_steps = statistics.mean(bs_steps_list)
-    avg_ls_steps = statistics.mean(ls_steps_list)
     avg_speedup = avg_ls_ms / avg_bs_ms if avg_bs_ms > 0 else float("inf")
 
     print("\n=== Ringkasan Kasus Rata-Rata ===")
     print(f"Jumlah sampel acak        : {sample_size} faktur (seed={seed})")
-    print(f"Binary Search rata-rata   : {avg_bs_ms:.5f} ms | {avg_bs_steps:.2f} langkah "
-          f"(min={min(bs_steps_list)}, max={max(bs_steps_list)})")
-    print(f"Linear Search rata-rata   : {avg_ls_ms:.5f} ms | {avg_ls_steps:,.2f} langkah "
-          f"(min={min(ls_steps_list):,}, max={max(ls_steps_list):,})")
+    print(
+        f"Binary Search rata-rata   : {avg_bs_ms:.5f} ms | {statistics.mean(bs_steps_list):.2f} langkah "
+        f"(min={min(bs_steps_list)}, max={max(bs_steps_list)})"
+    )
+    print(
+        f"Linear Search rata-rata   : {avg_ls_ms:.5f} ms | {statistics.mean(ls_steps_list):,.2f} langkah "
+        f"(min={min(ls_steps_list):,}, max={max(ls_steps_list):,})"
+    )
     print(f"Rata-rata speedup         : {avg_speedup:.1f}x lebih cepat")
 
 

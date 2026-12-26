@@ -1,4 +1,181 @@
 {% extends "base.html" %}
 
+{% block title %}Home - Online Retail System{% endblock %}
+
 {% block content %}
+<div class="page-container home-layout">
+    <section class="nav-cards" aria-label="Quick navigation">
+        <a href="{{ url_for('faktur') }}" class="nav-card">
+            <span class="nav-card-tag">Lookup</span>
+            <h3>Invoices</h3>
+            <p>Search invoice details and purchased items</p>
+            <span class="nav-card-link">Open &rarr;</span>
+        </a>
+        <a href="{{ url_for('produk') }}" class="nav-card">
+            <span class="nav-card-tag">Catalog</span>
+            <h3>Products</h3>
+            <p>Inspect product revenue and variations</p>
+            <span class="nav-card-link">Open &rarr;</span>
+        </a>
+        <a href="{{ url_for('peringkat') }}" class="nav-card">
+            <span class="nav-card-tag">Leaderboard</span>
+            <h3>Rankings</h3>
+            <p>Compare top products and countries</p>
+            <span class="nav-card-link">Open &rarr;</span>
+        </a>
+    </section>
+
+    <section class="data-card chart-card">
+        <div class="card-header">
+            <div>
+                <h3>Monthly Performance Trend</h3>
+                <p class="card-subtitle">Dec 2010 &ndash; Dec 2011</p>
+            </div>
+            <div class="metric-tabs" role="tablist" aria-label="Chart metric">
+                <button type="button" class="metric-tab active" data-metric="revenue">Revenue</button>
+                <button type="button" class="metric-tab" data-metric="invoices">Invoices</button>
+                <button type="button" class="metric-tab" data-metric="units">Units Sold</button>
+            </div>
+        </div>
+
+        <div class="chart-wrapper">
+            <svg id="trendChart" viewBox="0 0 860 300" class="trend-svg" role="img" aria-label="Monthly performance trend chart"></svg>
+            <div id="chartTooltip" class="chart-tooltip" hidden></div>
+        </div>
+    </section>
+</div>
+
+<script>
+(function () {
+    const data = {{ monthly_trends | tojson }};
+    if (!data.length) return;
+
+    const svg = document.getElementById("trendChart");
+    const tooltip = document.getElementById("chartTooltip");
+    const tabs = document.querySelectorAll(".metric-tab");
+
+    const formatters = {
+        revenue: (v) => "£" + Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+        invoices: (v) => Number(v).toLocaleString("en-US") + " invoices",
+        units: (v) => Number(v).toLocaleString("en-US") + " units",
+    };
+
+    const shortAxis = {
+        revenue: (v) => "£" + (v >= 1000 ? Math.round(v / 1000) + "k" : Math.round(v)),
+        invoices: (v) => v >= 1000 ? (v / 1000).toFixed(1) + "k" : String(Math.round(v)),
+        units: (v) => v >= 1000 ? Math.round(v / 1000) + "k" : String(Math.round(v)),
+    };
+
+    const W = 860, H = 300;
+    const pad = { top: 22, right: 24, bottom: 42, left: 62 };
+    const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
+
+    function el(tag, attrs = {}) {
+        const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+        return node;
+    }
+
+    function render(metric) {
+        svg.innerHTML = "";
+        const values = data.map((d) => d[metric]);
+        const maxVal = Math.max(...values, 1) * 1.1;
+
+        const defs = el("defs");
+        const grad = el("linearGradient", { id: "blueArea", x1: "0", y1: "0", x2: "0", y2: "1" });
+        grad.appendChild(el("stop", { offset: "0%", "stop-color": "#2563eb", "stop-opacity": "0.22" }));
+        grad.appendChild(el("stop", { offset: "100%", "stop-color": "#2563eb", "stop-opacity": "0.01" }));
+        defs.appendChild(grad);
+        svg.appendChild(defs);
+
+        // Horizontal gridlines and Y labels
+        const ticks = 4;
+        for (let i = 0; i <= ticks; i++) {
+            const ratio = i / ticks;
+            const y = pad.top + plotH - ratio * plotH;
+            svg.appendChild(el("line", {
+                x1: pad.left, y1: y, x2: W - pad.right, y2: y,
+                stroke: "#e2e8f0", "stroke-dasharray": i === 0 ? "none" : "4 4"
+            }));
+            const label = el("text", {
+                x: pad.left - 10, y: y + 4, "text-anchor": "end",
+                fill: "#64748b", "font-size": "11"
+            });
+            label.textContent = shortAxis[metric](maxVal * ratio);
+            svg.appendChild(label);
+        }
+
+        const stepX = data.length > 1 ? plotW / (data.length - 1) : plotW;
+        const points = data.map((d, i) => ({
+            x: pad.left + i * stepX,
+            y: pad.top + plotH - (d[metric] / maxVal) * plotH,
+            raw: d
+        }));
+
+        const linePath = points.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+        const areaPath = `${linePath} L${points[points.length - 1].x.toFixed(1)},${(pad.top + plotH).toFixed(1)} L${points[0].x.toFixed(1)},${(pad.top + plotH).toFixed(1)} Z`;
+
+        svg.appendChild(el("path", { d: areaPath, fill: "url(#blueArea)" }));
+        svg.appendChild(el("path", {
+            d: linePath, fill: "none", stroke: "#2563eb",
+            "stroke-width": "3", "stroke-linecap": "round", "stroke-linejoin": "round"
+        }));
+
+        // X labels and interactive points
+        points.forEach((p, idx) => {
+            const xLabel = el("text", {
+                x: p.x, y: H - 14, "text-anchor": "middle",
+                fill: "#64748b", "font-size": "11"
+            });
+            xLabel.textContent = p.raw.label;
+            svg.appendChild(xLabel);
+
+            const dot = el("circle", {
+                cx: p.x, cy: p.y, r: "5",
+                fill: "#ffffff", stroke: "#2563eb", "stroke-width": "2.5",
+                style: "cursor: pointer;"
+            });
+
+            const hit = el("circle", {
+                cx: p.x, cy: p.y, r: "16",
+                fill: "transparent", style: "cursor: pointer;"
+            });
+
+            function showTip() {
+                dot.setAttribute("r", "7");
+                dot.setAttribute("fill", "#2563eb");
+                tooltip.innerHTML = `<strong>${p.raw.label}</strong><span>${formatters[metric](p.raw[metric])}</span>`;
+                tooltip.hidden = false;
+                const rect = svg.getBoundingClientRect();
+                const leftPct = (p.x / W) * 100;
+                const topPct = (p.y / H) * 100;
+                tooltip.style.left = `${leftPct}%`;
+                tooltip.style.top = `${Math.max(10, topPct - 8)}%`;
+            }
+
+            function hideTip() {
+                dot.setAttribute("r", "5");
+                dot.setAttribute("fill", "#ffffff");
+                tooltip.hidden = true;
+            }
+
+            hit.addEventListener("mouseenter", showTip);
+            hit.addEventListener("mouseleave", hideTip);
+            svg.appendChild(dot);
+            svg.appendChild(hit);
+        });
+    }
+
+    tabs.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            tabs.forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            render(btn.dataset.metric);
+        });
+    });
+
+    render("revenue");
+})();
+</script>
 {% endblock %}
