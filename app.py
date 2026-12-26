@@ -2,6 +2,7 @@ from flask import Flask, render_template, request
 from data_loader import DataLoader
 from custom_ds.sorting import merge_sort
 from custom_ds.searching import binary_search, linear_search
+from custom_ds.tree import ProductBST
 import time
 
 app = Flask(__name__)
@@ -110,6 +111,11 @@ def aggregate_countries(invoices, total_omzet):
 products_agg = aggregate_products(loader.invoices)
 countries_agg = aggregate_countries(loader.invoices, loader.total_omzet)
 
+# Bangun indeks Balanced BST produk SEKALI saat server menyala
+product_bst = ProductBST().build_balanced(products_agg)
+product_bst_height = product_bst.height()
+product_bst_balanced = product_bst.is_balanced()
+
 SORT_KEY_MAP = {
     "omzet": (lambda x: x["TotalOmzet"], "Total Omzet"),
     "qty": (lambda x: x["TotalQty"], "Total Kuantitas"),
@@ -162,25 +168,54 @@ def faktur():
 
 @app.route("/produk", methods=["GET", "POST"])
 def produk():
-    """Halaman Cari Produk (Menggunakan ProductBST - Sedang Dikerjakan)."""
+    """Halaman Cari Produk menggunakan Balanced ProductBST."""
     product_data = None
     error_message = None
-    search_time_binary = None
+    search_time_bst = None
     search_time_linear = None
-    
+    steps_bst = None
+    steps_linear = None
+    speedup = None
+
     if request.method == "POST":
         stock_code = request.form.get("stock_code", "").strip()
         if not stock_code:
             error_message = "Kode produk tidak boleh kosong."
         else:
-            error_message = f"Produk '{stock_code}' belum diimplementasikan (TODO)."
+            # Pengukuran waktu dan langkah Balanced BST Search
+            start_t = time.perf_counter()
+            node, steps_bst = product_bst.search_with_steps(stock_code)
+            search_time_bst = (time.perf_counter() - start_t) * 1000
+
+            # Pengukuran waktu dan langkah Linear Search (untuk perbandingan)
+            start_t = time.perf_counter()
+            steps_linear = 0
+            for item in products_agg:
+                steps_linear += 1
+                if item["StockCode"] == stock_code:
+                    break
+            search_time_linear = (time.perf_counter() - start_t) * 1000
+
+            if search_time_bst and search_time_bst > 0:
+                speedup = search_time_linear / search_time_bst
+
+            if node is not None:
+                product_data = node.to_dict()
+            else:
+                error_message = f"Produk '{stock_code}' tidak ditemukan."
 
     return render_template(
         "produk.html",
         product_data=product_data,
         error_message=error_message,
-        search_time_binary=search_time_binary,
-        search_time_linear=search_time_linear
+        search_time_bst=search_time_bst,
+        search_time_linear=search_time_linear,
+        steps_bst=steps_bst,
+        steps_linear=steps_linear,
+        speedup=speedup,
+        total_products=len(product_bst),
+        tree_height=product_bst_height,
+        tree_balanced=product_bst_balanced,
     )
 
 @app.route("/peringkat")
