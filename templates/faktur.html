@@ -64,16 +64,29 @@
 
 {% if search_time_binary is not none and search_time_linear is not none %}
 <div class="performance-comparison">
-    <h4>Perbandingan Waktu Pencarian</h4>
+    <h4>Perbandingan Waktu & Langkah Pencarian ({{ "{:,}".format(total_invoices) }} Faktur)</h4>
     <div class="time-grid">
         <div class="time-card">
-            <h5>Binary Search</h5>
+            <h5>Binary Search — O(log n)</h5>
             <p class="time-value">{{ "{:.4f}".format(search_time_binary) }} ms</p>
+            {% if steps_binary is not none %}
+            <p>{{ steps_binary }} langkah perbandingan</p>
+            {% endif %}
         </div>
         <div class="time-card">
-            <h5>Linear Search</h5>
+            <h5>Linear Search — O(n)</h5>
             <p class="time-value">{{ "{:.4f}".format(search_time_linear) }} ms</p>
+            {% if steps_linear is not none %}
+            <p>{{ "{:,}".format(steps_linear) }} langkah perbandingan</p>
+            {% endif %}
         </div>
+        {% if speedup is not none %}
+        <div class="time-card">
+            <h5>Rasio Kecepatan</h5>
+            <p class="time-value">{{ "{:.1f}".format(speedup) }}x</p>
+            <p>lebih cepat dibanding Linear Search</p>
+        </div>
+        {% endif %}
     </div>
 </div>
 {% endif %}

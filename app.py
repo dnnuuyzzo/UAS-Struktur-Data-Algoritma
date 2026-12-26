@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request
 from data_loader import DataLoader
 from custom_ds.sorting import merge_sort
-from custom_ds.searching import binary_search, linear_search
+from custom_ds.searching import binary_search_with_steps, linear_search_with_steps
 import time
 
 app = Flask(__name__)
@@ -25,21 +25,31 @@ def faktur():
     error_message = None
     search_time_binary = None
     search_time_linear = None
+    steps_binary = None
+    steps_linear = None
+    speedup = None
     
     if request.method == "POST":
         inv_no = request.form.get("invoice_no", "").strip()
         if not inv_no:
             error_message = "Nomor faktur tidak boleh kosong."
         else:
-            # Pengukuran waktu Binary Search
+            # Pengukuran waktu dan langkah Binary Search
             start_t = time.perf_counter()
-            idx = binary_search(sorted_invoices_list, inv_no, key=lambda x: x["InvoiceNo"])
+            idx, steps_binary = binary_search_with_steps(
+                sorted_invoices_list, inv_no, key=lambda x: x["InvoiceNo"]
+            )
             search_time_binary = (time.perf_counter() - start_t) * 1000
 
-            # Pengukuran waktu Linear Search (untuk perbandingan)
+            # Pengukuran waktu dan langkah Linear Search (untuk perbandingan)
             start_t = time.perf_counter()
-            lin_idx = linear_search(sorted_invoices_list, inv_no, key=lambda x: x["InvoiceNo"])
+            lin_idx, steps_linear = linear_search_with_steps(
+                sorted_invoices_list, inv_no, key=lambda x: x["InvoiceNo"]
+            )
             search_time_linear = (time.perf_counter() - start_t) * 1000
+
+            if search_time_binary and search_time_binary > 0:
+                speedup = search_time_linear / search_time_binary
 
             if idx != -1:
                 invoice_data = sorted_invoices_list[idx]
@@ -51,7 +61,11 @@ def faktur():
         invoice_data=invoice_data,
         error_message=error_message,
         search_time_binary=search_time_binary,
-        search_time_linear=search_time_linear
+        search_time_linear=search_time_linear,
+        steps_binary=steps_binary,
+        steps_linear=steps_linear,
+        speedup=speedup,
+        total_invoices=len(sorted_invoices_list),
     )
 
 @app.route("/produk", methods=["GET", "POST"])
